@@ -3,12 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Preview: keep search engines out. Remove this line at launch. -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tone Sim">
-<title>Guitar Tone Filter Simulator · G$ Luthier Services</title>
+<title>Guitar Tone Filter Simulator</title>
 <!-- (c) 2026 G$ Luthier Services. All rights reserved. -->
 <style>
   body { margin: 0; background: #111111; }
@@ -52,10 +51,6 @@
   #tone-sim .graph-title { text-align: center; font-weight: bold; color: #fff; margin-bottom: 10px; font-size: 0.9rem; }
   #tone-sim .tick-row { display: flex; justify-content: space-between; font-size: 0.7rem; color: #777; margin-top: 2px; }
   #tone-sim .knobs { border-color: #f39c12; }
-  #tone-sim .back-link { display: inline-block; color: #f39c12; text-decoration: none; font-weight: bold; font-size: 0.9rem; padding: 4px 0; margin-bottom: 8px; }
-  #tone-sim .back-link:hover, #tone-sim .back-link:active { text-decoration: underline; }
-  #tone-sim .footer-links { text-align: center; margin-top: 16px; }
-  #tone-sim .footer-links .back-link { margin-bottom: 0; }
   #tone-sim .audio-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
   #tone-sim .play-btn { flex: none; padding: 10px 16px; border: 2px solid #f39c12; background: #f39c12; color: #1a1a1a; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; }
   #tone-sim .play-btn.on { background: #332308; color: #f39c12; }
@@ -106,10 +101,10 @@
   #tone-sim .circuit-wrapper { margin-bottom: 12px; }
   #tone-sim .circuit-caption { text-align: center; color: #bbb; font-size: 0.8rem; margin-top: 8px; line-height: 1.35; }
   #tone-sim .circuit-wrapper svg path, #tone-sim .circuit-wrapper svg circle, #tone-sim .pickup-box { transition: stroke 0.2s, stroke-width 0.2s; }
-  #setup-fold[data-tab="pickup"] .part-pickup,
-  #setup-fold[data-tab="pots"] .part-vol, #setup-fold[data-tab="pots"] .part-tone,
-  #setup-fold[data-tab="wiring"] .part-tone, #setup-fold[data-tab="wiring"] .part-bleed,
-  #setup-fold[data-tab="cable"] .part-cable { stroke: #f39c12; stroke-width: 3.5; }
+  #tone-sim[data-tab="pickup"] .part-pickup,
+  #tone-sim[data-tab="pots"] .part-vol, #tone-sim[data-tab="pots"] .part-tone,
+  #tone-sim[data-tab="wiring"] .part-tone, #tone-sim[data-tab="wiring"] .part-bleed,
+  #tone-sim[data-tab="cable"] .part-cable { stroke: #f39c12; stroke-width: 3.5; }
   #tone-sim .hit rect { cursor: pointer; }
   @media (max-width: 600px) {
     #tone-sim .circuit-wrapper { padding: 6px 6px 4px; margin-bottom: 8px; }
@@ -121,8 +116,6 @@
     #tone-sim .group-split { padding-top: 10px; }
   }
   @media (max-width: 600px) {
-    /* Phones: Setup takes the whole screen; the front panel (graph, sound, knobs) comes back when Setup closes */
-    #tone-sim.setup-mode .pin-top, #tone-sim.setup-mode .audio-bar, #tone-sim.setup-mode .knobs { display: none; }
     #tone-sim.setup-mode .fold-hint { display: none; }   /* the Done button says the same */
   }
   #tone-sim .why-row { text-align: center; margin-top: 8px; }
@@ -147,19 +140,6 @@
   #tone-sim .wire-btn.active .btn-sub { color: #f39c12; }
   #tone-sim .group-split { border-top: 1px solid #3a3a3a; padding-top: 8px; }
   #tone-sim .setup-readout { text-align: center; font-weight: bold; font-size: 0.85rem; color: #f1c40f; background: #2a2215; border: 1px solid #f39c12; border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-  /* Wide screens (computers, landscape tablets): front panel on the left, Setup always open on the right */
-  @media (min-width: 1000px) {
-    #tone-sim { max-width: 1320px; }
-    #tone-sim .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
-    #tone-sim .container > .back-link, #tone-sim .header, #tone-sim .help-panel, #tone-sim .footer-links, #tone-sim .copyright { grid-column: 1 / -1; }
-    #tone-sim .front-col { grid-column: 1; position: sticky; top: 10px; }
-    #tone-sim .fold { grid-column: 2; margin-bottom: 0; }
-    #tone-sim .fold > summary { cursor: default; }
-    #tone-sim .fold > summary::before, #tone-sim .fold-hint, #tone-sim .done-btn { display: none; }
-    #tone-sim .graph-wrapper { margin-bottom: 14px; }
-    #tone-sim .why-sheet { max-width: 760px; }
-    #tone-sim .setup-knob { display: none; }   /* the front-panel knobs are right beside Setup */
-  }
   #tone-sim .build-id { color: #666; font-size: 0.7rem; letter-spacing: 0.03em; }
   #tone-sim .copyright { text-align: center; color: #777; font-size: 0.75rem; margin-top: 10px; }
   @media (max-width: 600px) {
@@ -173,9 +153,49 @@
     #tone-sim .readout { font-size: 0.85rem; padding: 8px 4px; }
     #tone-sim .response-graph text { font-size: 16px; }
   }
-  /* ===== NOTEBOOK LOOK (standalone build only: <html data-look="notebook">) =====
+  /* ===== LAYOUT (like the Coil Split Lab) =====
+     Wide screens: inputs on the left (knobs, Setup), results on the right (tiles, graph, compare, listen, circuit).
+     Narrower screens: one column, results first; on phones the tiles and graph stay pinned at the top while you scroll. */
+  #tone-sim .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+  #tone-sim .tile { border-bottom: 1px solid var(--accent); padding: 2px 2px 8px; min-width: 0; }
+  #tone-sim .tile .k { font-size: 0.8rem; color: var(--ink2); }
+  #tone-sim .tile .v { font-family: var(--display, var(--font)); font-size: 1.35rem; line-height: 1.25; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #tone-sim .tile .n { font-size: 0.76rem; color: var(--ink3); }
+  #tone-sim .setup-readout, #tone-sim .setup-knob { display: none; }   /* the tiles and the knobs above Setup do this now */
+  #tone-sim .knobs { grid-template-columns: 1fr; }
+  #tone-sim .circuit-fold .fold-body { padding: 0 12px 12px; }
+  #tone-sim .circuit-wrapper { margin-bottom: 0; }
+  @media (min-width: 920px) {
+    #tone-sim { max-width: 1240px; }
+    #tone-sim .container { display: grid; grid-template-columns: 360px minmax(0, 1fr); column-gap: 28px; align-items: start; }
+    #tone-sim .header, #tone-sim .help-panel, #tone-sim .copyright { grid-column: 1 / -1; }
+    #tone-sim .in-col { grid-column: 1; }
+    #tone-sim .out-col { grid-column: 2; }
+    #tone-sim #setup-fold { margin-bottom: 0; }
+    #tone-sim #setup-fold > summary { cursor: default; }
+    #tone-sim #setup-fold > summary::before, #tone-sim #setup-fold .fold-hint, #tone-sim .done-btn { display: none; }
+    #tone-sim .tab-bar { flex-wrap: wrap; }
+    #tone-sim .why-sheet { max-width: 760px; }
+  }
+  @media (max-width: 919px) {
+    #tone-sim .container { display: flex; flex-direction: column; }
+    #tone-sim .in-col, #tone-sim .out-col { display: contents; }
+    #tone-sim .pin-top { order: 1; } #tone-sim .knobs { order: 2; } #tone-sim #setup-fold { order: 3; }
+    #tone-sim .compare { order: 4; margin-top: 6px; } #tone-sim .audio-bar { order: 5; } #tone-sim #circuit-fold { order: 6; } #tone-sim .copyright { order: 9; }
+  }
+  @media (max-width: 700px) {
+    #tone-sim .pin-top { position: sticky; top: 0; z-index: 6; background: var(--page); margin: 0 -12px 12px; padding: 8px 12px 6px; border-bottom: 1px solid var(--line); box-shadow: 0 8px 12px -10px rgba(0,0,0,0.6); }
+    #tone-sim .pin-top .graph-wrapper { margin-bottom: 0; padding: 4px 6px; }
+    #tone-sim .pin-top .graph-title { display: none; }
+    #tone-sim .tiles { gap: 6px; margin-bottom: 6px; }
+    #tone-sim .tile { padding-bottom: 4px; }
+    #tone-sim .tile .k { font-size: 0.66rem; line-height: 1.2; }
+    #tone-sim .tile .v { font-size: 0.92rem; }
+    #tone-sim .tile .n { display: none; }
+  }
+  /* ===== NOTEBOOK LOOK: the simulator's only look (the website version was retired Nov 29, 2026) =====
      Day = Da Vinci (iron-gall ink and red chalk on parchment); night = Cremona (varnished wood, amber light).
-     Layered over the original colors, so the website build without the flag is unchanged. */
+     The rules above are the base layout; these layers set every color and texture. */
   /* Da Vinci: iron-gall ink and red chalk on parchment */
   body.t-dv { --bg: #d9c7a1; --page: #efe2c4; --panel: rgba(255,248,230,0.55); --panel2: rgba(120,90,50,0.07); --ink: #3a2816; --ink2: #6e5436; --ink3: #8f7656; --line: #8a6d47; --grid: rgba(70,50,25,0.28); --accent: #9b3a20; --accent-soft: rgba(155,58,32,0.12); --on-accent: #f6ecd3; --warn: #9b3a20;
     --font: "Palatino", "Palatino Linotype", "Book Antiqua", "Iowan Old Style", Georgia, serif; --mono: "Palatino", "Palatino Linotype", Georgia, serif; }
@@ -214,9 +234,9 @@
   body.themed #tone-sim .fold { background: var(--panel2); border-color: var(--line); }
   body.themed #tone-sim .knobs { border-color: var(--accent); }
   body.themed #tone-sim .group-split { border-top-color: var(--line); }
-  body.themed #tone-sim .value-display, body.themed #tone-sim .fold-hint, body.themed #tone-sim .back-link, body.themed #tone-sim .cap-pair, body.themed #tone-sim .bleed-suggest { color: var(--accent); font-family: var(--mono); }
+  body.themed #tone-sim .value-display, body.themed #tone-sim .fold-hint, body.themed #tone-sim .cap-pair, body.themed #tone-sim .bleed-suggest { color: var(--accent); font-family: var(--mono); }
   body.themed #tone-sim .bleed-suggest.warn { color: var(--warn); }
-  body.themed #tone-sim .fold-hint, body.themed #tone-sim .back-link, body.themed #tone-sim .cap-pair, body.themed #tone-sim .bleed-suggest { font-family: var(--font); }
+  body.themed #tone-sim .fold-hint, body.themed #tone-sim .cap-pair, body.themed #tone-sim .bleed-suggest { font-family: var(--font); }
   body.themed #tone-sim .fold > summary::before { color: var(--accent); }
   body.themed #tone-sim .readout, body.themed #tone-sim .setup-readout { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
   body.themed #tone-sim .pot-btn, body.themed #tone-sim .wire-btn, body.themed #tone-sim .bleed-btn, body.themed #tone-sim .cable-btn, body.themed #tone-sim .cap-btn, body.themed #tone-sim .tab-btn, body.themed #tone-sim select { background: var(--panel); color: var(--ink2); border-color: var(--line); font-family: var(--font); }
@@ -250,15 +270,15 @@
   body.themed #tone-sim .circuit-wrapper [fill="#f1c40f"] { fill: var(--ink); }
   body.themed #tone-sim .circuit-wrapper text { font-family: var(--font); }
   body.themed #tone-sim .circuit-wrapper [stroke="#f39c12"] { stroke: var(--accent); }
-  body.themed #setup-fold[data-tab="pickup"] .part-pickup, body.themed #setup-fold[data-tab="pots"] .part-vol, body.themed #setup-fold[data-tab="pots"] .part-tone,
-  body.themed #setup-fold[data-tab="wiring"] .part-tone, body.themed #setup-fold[data-tab="wiring"] .part-bleed, body.themed #setup-fold[data-tab="cable"] .part-cable { stroke: var(--accent); }
+  body.themed #tone-sim[data-tab="pickup"] .part-pickup, body.themed #tone-sim[data-tab="pots"] .part-vol, body.themed #tone-sim[data-tab="pots"] .part-tone,
+  body.themed #tone-sim[data-tab="wiring"] .part-tone, body.themed #tone-sim[data-tab="wiring"] .part-bleed, body.themed #tone-sim[data-tab="cable"] .part-cable { stroke: var(--accent); }
   body.themed .why-backdrop { background: rgba(30,20,10,0.45); }
 </style>
 </head>
-<body>
+<body class="themed t-dv">
+<script>if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) document.body.className = "themed t-cr";</script>
 <div id="tone-sim">
   <div class="container">
-    <a class="back-link" href="https://www.boulderluthier.com/home">← Back to the shop</a>
     <div class="header">
       <h1>Guitar Tone Filter Simulator</h1>
       <button type="button" class="help-btn" id="help-btn" aria-expanded="false" aria-controls="help-panel">ⓘ How to use</button>
@@ -274,61 +294,7 @@
       </ul>
       <p>This is a simplified model. Real guitars vary with the amp and component tolerances, but the trends match what players hear.</p>
     </div>
-    <div class="front-col">
-    <div class="pin-top" id="pin-top">
-      <div class="graph-wrapper">
-        <div class="graph-title">Frequency Response (dB)</div>
-        <svg class="response-graph" viewBox="0 0 600 300" style="width:100%; height:auto; display:block;">
-          <line x1="50" y1="10" x2="550" y2="10" stroke="#333" />
-          <line x1="50" y1="73.3" x2="550" y2="73.3" stroke="#555" />
-          <line x1="50" y1="136.7" x2="550" y2="136.7" stroke="#252525" stroke-dasharray="4" />
-          <line x1="50" y1="200" x2="550" y2="200" stroke="#252525" stroke-dasharray="4" />
-          <line x1="50" y1="263.3" x2="550" y2="263.3" stroke="#555" />
-          <line x1="50" y1="10" x2="50" y2="263.3" stroke="#555" />
-          <line x1="166.3" y1="10" x2="166.3" y2="263.3" stroke="#252525" stroke-dasharray="4" />
-          <line x1="333.3" y1="10" x2="333.3" y2="263.3" stroke="#252525" stroke-dasharray="4" />
-          <line x1="499.6" y1="10" x2="499.6" y2="263.3" stroke="#252525" stroke-dasharray="4" />
-          <text x="50" y="282" fill="#999" font-size="10" text-anchor="middle">20Hz</text>
-          <text x="166.3" y="282" fill="#999" font-size="10" text-anchor="middle">100Hz</text>
-          <text x="333.3" y="282" fill="#999" font-size="10" text-anchor="middle">1kHz</text>
-          <text x="499.6" y="282" fill="#999" font-size="10" text-anchor="middle">10kHz</text>
-          <text x="550" y="282" fill="#999" font-size="10" text-anchor="middle">20kHz</text>
-          <text x="42" y="14" fill="#999" font-size="10" text-anchor="end">+20</text>
-          <text x="42" y="77" fill="#999" font-size="10" text-anchor="end">0</text>
-          <text x="42" y="141" fill="#999" font-size="10" text-anchor="end">-20</text>
-          <text x="42" y="204" fill="#999" font-size="10" text-anchor="end">-40</text>
-          <text x="42" y="267" fill="#999" font-size="10" text-anchor="end">-60</text>
-          <g id="pinCurves"></g>
-          <path id="curvePath" d="" fill="none" stroke="#f39c12" stroke-width="3" />
-        </svg>
-      </div>
-      <div class="readout-grid">
-        <div class="readout">Pot Resistance: <span id="r-readout">250</span> kΩ</div>
-        <div class="readout">Cutoff (−3 dB): <span id="fc-readout">--</span></div>
-      </div>
-      <div class="compare" id="compare">
-        <div class="cmp-bar">
-          <button type="button" class="cmp-btn primary" id="cmp-pin">Add to comparison</button>
-          <button type="button" class="cmp-btn" id="cmp-clear" hidden>Clear comparison</button>
-          <span class="cmp-hint" id="cmp-hint">Pin up to four settings to compare their curves.</span>
-        </div>
-        <div class="cmp-wrap" id="cmp-wrap" hidden>
-          <table class="cmp-table">
-            <thead><tr><th>Setting</th><th>Peak</th><th>Cutoff</th><th></th></tr></thead>
-            <tbody id="cmp-rows"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-    <div class="audio-bar">
-      <button type="button" class="play-btn" id="play-btn" aria-pressed="false">▶ Play sound</button>
-      <select id="sound-select" aria-label="Sound">
-        <option value="power">Power chord</option>
-        <option value="chord">Open E chord</option>
-        <option value="note">Single note</option>
-      </select>
-      <small class="audio-note">Press Play, then move the Tone and Volume knobs to hear the difference. On iPhone, turn off silent mode. Headphones help.</small>
-    </div>
+    <div class="in-col">
     <div class="controls knobs">
       <div class="control-group">
         <label>Tone Knob <span class="value-display" id="k-val">10.0 (Wide Open)</span></label>
@@ -341,9 +307,8 @@
         <small>Audio-taper pot. Rolling it down dulls the treble. Try a treble bleed under Setup to counter it.</small>
       </div>
     </div>
-    </div>
     <details class="fold" id="setup-fold" data-tab="pickup">
-      <summary><span class="fold-title">Setup &amp; Circuit</span> <span class="fold-hint" id="fold-hint">Tap to change pickup, pots, cap and wiring</span></summary>
+      <summary><span class="fold-title">Setup</span> <span class="fold-hint" id="fold-hint">Tap to change pickup, pots, cap and wiring</span></summary>
       <div class="fold-body">
         <div class="setup-readout" id="setup-readout" aria-live="polite"></div>
         <div class="tab-bar" role="tablist" aria-label="Setup sections">
@@ -352,99 +317,6 @@
           <button type="button" class="tab-btn" role="tab" id="tabbtn-wiring" aria-selected="false" aria-controls="tab-wiring" data-tab="wiring">Wiring &amp; Bleed</button>
           <button type="button" class="tab-btn" role="tab" id="tabbtn-cable" aria-selected="false" aria-controls="tab-cable" data-tab="cable">Cable</button>
         </div>
-    <div class="graph-wrapper circuit-wrapper">
-      <div class="graph-title">Circuit Model</div>
-      <button type="button" class="learn-btn" id="why-btn" aria-haspopup="dialog" aria-controls="why-sheet"><span class="learn-i" aria-hidden="true">ⓘ</span> <span id="why-label">How the pickup shapes your tone</span> <span class="learn-arrow" aria-hidden="true">›</span></button>
-      <svg viewBox="0 0 680 270" style="width:100%; height:auto; display:block;" font-family="sans-serif">
-        <g stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="50" cy="160" r="25" class="part-pickup" />
-          <path d="M38,160 q6,-12 12,0 t12,0" stroke="#f39c12" />
-          <path d="M50,80 L50,135" />
-          <path d="M50,185 L50,240" />
-          <path d="M50,80 L80,80" />
-          <path class="part-pickup" d="M80,80 L86,80 L91,68 L101,92 L111,68 L121,92 L129,68 L134,80 L140,80" />
-          <path class="part-pickup" d="M140,80 L150,80 a10,10 0 0 1 20,0 a10,10 0 0 1 20,0 a10,10 0 0 1 20,0 a10,10 0 0 1 20,0 L260,80" />
-          <path d="M260,80 L400,80" />
-          <path class="part-vol" d="M400,80 L400,115 L390,121 L410,133 L390,145 L410,157 L390,169 L400,175 L400,240" />
-          <path class="part-vol" d="M460,80 L460,145 L412,145 M420,140 L412,145 L420,150" />
-          <path d="M460,80 L640,80 M632,74 L640,80 L632,86" />
-          <path class="part-cable" d="M520,80 L520,150 M505,150 L535,150 M505,160 L535,160 M520,160 L520,240" />
-          <path d="M50,240 L520,240" />
-          <path d="M230,240 L230,250 M217,250 L243,250 M222,256 L238,256 M227,262 L233,262" />
-        </g>
-        <g id="tone-modern">
-          <path class="part-tone" stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-            d="M300,80 L300,100 L290,106 L310,118 L290,130 L310,142 L290,154 L300,160 L300,185 M285,185 L315,185 M285,195 L315,195 M300,195 L300,240" />
-          <circle cx="300" cy="80" r="3.5" fill="#cfcfcf" />
-          <path class="part-tone" stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-            d="M284,152 L318,104 M316.5,112.9 L318,104 L310.1,108.4" />
-          <circle cx="300" cy="240" r="3.5" fill="#cfcfcf" />
-          <text x="320" y="125" fill="#999" font-size="11">Tone pot</text>
-          <text x="320" y="139" fill="#f1c40f" font-size="11" font-weight="bold" class="lbl-rt">250.0 kΩ</text>
-          <text x="320" y="153" fill="#999" font-size="11" class="lbl-tset">on 10.0</text>
-          <text x="320" y="188" fill="#999" font-size="11">Tone cap</text>
-          <text x="320" y="202" fill="#f1c40f" font-size="11" font-weight="bold" class="lbl-ct">0.047 µF</text>
-        </g>
-        <g id="tone-fifties" style="display:none">
-          <path class="part-tone" stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-            d="M520,240 L600,240 M600,80 L600,100 L590,106 L610,118 L590,130 L610,142 L590,154 L600,160 L600,185 M585,185 L615,185 M585,195 L615,195 M600,195 L600,240" />
-          <circle cx="600" cy="80" r="3.5" fill="#cfcfcf" />
-          <path class="part-tone" stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-            d="M584,152 L618,104 M616.5,112.9 L618,104 L610.1,108.4" />
-          <circle cx="600" cy="240" r="3.5" fill="#cfcfcf" />
-          <text x="620" y="125" fill="#999" font-size="11">Tone pot</text>
-          <text x="620" y="139" fill="#f1c40f" font-size="11" font-weight="bold" class="lbl-rt">250.0 kΩ</text>
-          <text x="620" y="153" fill="#999" font-size="11" class="lbl-tset">on 10.0</text>
-          <text x="620" y="188" fill="#999" font-size="11">Tone cap</text>
-          <text x="620" y="202" fill="#f1c40f" font-size="11" font-weight="bold" class="lbl-ct">0.047 µF</text>
-        </g>
-        <g stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path class="part-bleed" id="bleed-cap" style="display:none"
-            d="M380,80 L380,45 L426,45 M426,35 L426,55 M434,35 L434,55 M434,45 L480,45 L480,80" />
-          <path class="part-bleed" id="bleed-parallel" style="display:none"
-            d="M380,80 L380,45 L426,45 M426,35 L426,55 M434,35 L434,55 M434,45 L480,45 L480,80 M380,45 L380,20 L398,20 L403,12 L411,28 L419,12 L427,28 L435,12 L443,28 L451,12 L456,20 L480,20 L480,45" />
-          <path class="part-bleed" id="bleed-hybrid" style="display:none"
-            d="M380,80 L380,76 L373,73 L387,67 L373,61 L387,55 L380,52 L380,45 L426,45 M426,35 L426,55 M434,35 L434,55 M434,45 L480,45 L480,80 M380,45 L380,20 L398,20 L403,12 L411,28 L419,12 L427,28 L435,12 L443,28 L451,12 L456,20 L480,20 L480,45" />
-          <path class="part-bleed" id="bleed-series" style="display:none"
-            d="M380,80 L380,45 L395,45 M395,35 L395,55 M403,35 L403,55 M403,45 L412,45 L417,37 L425,53 L433,37 L441,53 L449,37 L454,45 L480,45 L480,80" />
-        </g>
-        <g id="bleed-labels" style="display:none">
-          <circle cx="380" cy="80" r="3.5" fill="#cfcfcf" />
-          <circle cx="480" cy="80" r="3.5" fill="#cfcfcf" />
-          <text x="490" y="40" fill="#999" font-size="11">Treble bleed</text>
-          <text x="490" y="54" fill="#f1c40f" font-size="11" font-weight="bold" id="lbl-tb">1 nF</text>
-        </g>
-        <g fill="#cfcfcf">
-          <circle cx="520" cy="80" r="3.5" />
-          <circle cx="400" cy="240" r="3.5" />
-          <circle cx="520" cy="240" r="3.5" />
-        </g>
-        <rect class="part-pickup pickup-box" x="16" y="54" width="244" height="142" rx="6" fill="none" stroke="#555" stroke-dasharray="4" />
-        <g fill="#999" font-size="11">
-          <text x="20" y="50">Pickup (one coil)</text>
-          <text x="640" y="70" text-anchor="end">To amp</text>
-          <text x="82" y="164">String</text>
-          <text x="82" y="177">signal</text>
-          <text x="540" y="152">Cable</text>
-          <text x="410" y="195">Volume pot</text>
-        </g>
-        <g fill="#f1c40f" font-size="11" font-weight="bold">
-          <text x="110" y="108" text-anchor="middle" id="lbl-rp">6.0 kΩ</text>
-          <text x="190" y="108" text-anchor="middle" id="lbl-l">2.4 H</text>
-          <text x="540" y="166" id="lbl-cable">450 pF</text>
-          <text x="410" y="209" id="lbl-rvol">250.0 kΩ</text>
-          <text x="410" y="223" id="lbl-vset" fill="#999" font-weight="normal">on 10.0</text>
-        </g>
-        <g class="hit" fill="transparent">
-          <rect data-goto="pickup" x="15" y="38" width="250" height="175" />
-          <rect data-goto="pots" x="280" y="92" width="95" height="125" />
-          <rect data-goto="pots" x="380" y="95" width="95" height="135" />
-          <rect data-goto="wiring" x="368" y="4" width="200" height="66" />
-          <rect data-goto="cable" x="498" y="132" width="78" height="85" />
-          <rect data-goto="pots" x="580" y="92" width="100" height="125" />
-        </g>
-      </svg>
-    </div>
         <div class="tab-panel" id="tab-pickup" role="tabpanel" aria-labelledby="tabbtn-pickup">
     <div class="controls" style="grid-template-columns:1fr; margin-bottom:15px;">
       <div class="control-group">
@@ -536,11 +408,166 @@
       </div>
     </div>
         </div>
-        <button type="button" class="done-btn" id="done-btn">✓ Done: back to the graph and knobs</button>
+        <button type="button" class="done-btn" id="done-btn">✓ Done: close Setup</button>
       </div>
     </details>
-    <div class="footer-links"><a class="back-link" href="https://www.boulderluthier.com/home">← Back to the shop</a></div>
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Build 2026.11.19-2</span></div>
+    </div>
+    <div class="out-col">
+    <div class="pin-top" id="pin-top">
+      <div class="tiles" aria-live="polite">
+        <div class="tile"><div class="k">Resonant peak</div><div class="v" id="tile-pk">—</div><div class="n" id="tile-pk-n">vs. the bass level</div></div>
+        <div class="tile"><div class="k">Cutoff (−3 dB)</div><div class="v" id="fc-readout">--</div><div class="n">where the treble starts to fall</div></div>
+        <div class="tile"><div class="k">Pots</div><div class="v"><span id="r-readout">250</span> kΩ</div><div class="n" id="tile-pot-n">tone cap 0.047 µF</div></div>
+        <div class="tile"><div class="k">Cable</div><div class="v" id="tile-cable">450 pF</div><div class="n" id="tile-cable-n">15 ft</div></div>
+      </div>
+      <div class="graph-wrapper">
+        <div class="graph-title">Frequency Response (dB)</div>
+        <svg class="response-graph" viewBox="0 0 600 300" style="width:100%; height:auto; display:block;">
+          <line x1="50" y1="10" x2="550" y2="10" stroke="#333" />
+          <line x1="50" y1="73.3" x2="550" y2="73.3" stroke="#555" />
+          <line x1="50" y1="136.7" x2="550" y2="136.7" stroke="#252525" stroke-dasharray="4" />
+          <line x1="50" y1="200" x2="550" y2="200" stroke="#252525" stroke-dasharray="4" />
+          <line x1="50" y1="263.3" x2="550" y2="263.3" stroke="#555" />
+          <line x1="50" y1="10" x2="50" y2="263.3" stroke="#555" />
+          <line x1="166.3" y1="10" x2="166.3" y2="263.3" stroke="#252525" stroke-dasharray="4" />
+          <line x1="333.3" y1="10" x2="333.3" y2="263.3" stroke="#252525" stroke-dasharray="4" />
+          <line x1="499.6" y1="10" x2="499.6" y2="263.3" stroke="#252525" stroke-dasharray="4" />
+          <text x="50" y="282" fill="#999" font-size="10" text-anchor="middle">20Hz</text>
+          <text x="166.3" y="282" fill="#999" font-size="10" text-anchor="middle">100Hz</text>
+          <text x="333.3" y="282" fill="#999" font-size="10" text-anchor="middle">1kHz</text>
+          <text x="499.6" y="282" fill="#999" font-size="10" text-anchor="middle">10kHz</text>
+          <text x="550" y="282" fill="#999" font-size="10" text-anchor="middle">20kHz</text>
+          <text x="42" y="14" fill="#999" font-size="10" text-anchor="end">+20</text>
+          <text x="42" y="77" fill="#999" font-size="10" text-anchor="end">0</text>
+          <text x="42" y="141" fill="#999" font-size="10" text-anchor="end">-20</text>
+          <text x="42" y="204" fill="#999" font-size="10" text-anchor="end">-40</text>
+          <text x="42" y="267" fill="#999" font-size="10" text-anchor="end">-60</text>
+          <g id="pinCurves"></g>
+          <path id="curvePath" d="" fill="none" stroke="#f39c12" stroke-width="3" />
+        </svg>
+      </div>
+    </div>
+    <div class="compare" id="compare">
+        <div class="cmp-bar">
+          <button type="button" class="cmp-btn primary" id="cmp-pin">Add to comparison</button>
+          <button type="button" class="cmp-btn" id="cmp-clear" hidden>Clear comparison</button>
+          <span class="cmp-hint" id="cmp-hint">Pin up to four settings to compare their curves.</span>
+        </div>
+        <div class="cmp-wrap" id="cmp-wrap" hidden>
+          <table class="cmp-table">
+            <thead><tr><th>Setting</th><th>Peak</th><th>Cutoff</th><th></th></tr></thead>
+            <tbody id="cmp-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    <div class="audio-bar">
+      <button type="button" class="play-btn" id="play-btn" aria-pressed="false">▶ Play sound</button>
+      <select id="sound-select" aria-label="Sound">
+        <option value="power">Power chord</option>
+        <option value="chord">Open E chord</option>
+        <option value="note">Single note</option>
+      </select>
+      <small class="audio-note">Press Play, then move the Tone and Volume knobs to hear the difference. On iPhone, turn off silent mode. Headphones help.</small>
+    </div>
+    <details class="fold circuit-fold" id="circuit-fold" open>
+      <summary><span class="fold-title">Circuit model</span> <span class="fold-hint">the part you are changing lights up</span></summary>
+      <div class="fold-body">
+    <div class="graph-wrapper circuit-wrapper">
+      <button type="button" class="learn-btn" id="why-btn" aria-haspopup="dialog" aria-controls="why-sheet"><span class="learn-i" aria-hidden="true">ⓘ</span> <span id="why-label">How the pickup shapes your tone</span> <span class="learn-arrow" aria-hidden="true">›</span></button>
+      <svg viewBox="0 0 680 270" style="width:100%; height:auto; display:block;" font-family="sans-serif">
+        <g stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="50" cy="160" r="25" class="part-pickup" />
+          <path d="M38,160 q6,-12 12,0 t12,0" stroke="#f39c12" />
+          <path d="M50,80 L50,135" />
+          <path d="M50,185 L50,240" />
+          <path d="M50,80 L80,80" />
+          <path class="part-pickup" d="M80,80 L86,80 L91,68 L101,92 L111,68 L121,92 L129,68 L134,80 L140,80" />
+          <path class="part-pickup" d="M140,80 L150,80 a10,10 0 0 1 20,0 a10,10 0 0 1 20,0 a10,10 0 0 1 20,0 a10,10 0 0 1 20,0 L260,80" />
+          <path d="M260,80 L400,80" />
+          <path class="part-vol" d="M400,80 L400,115 L390,121 L410,133 L390,145 L410,157 L390,169 L400,175 L400,240" />
+          <path class="part-vol" d="M460,80 L460,145 L412,145 M420,140 L412,145 L420,150" />
+          <path d="M460,80 L640,80 M632,74 L640,80 L632,86" />
+          <path class="part-cable" d="M520,80 L520,150 M505,150 L535,150 M505,160 L535,160 M520,160 L520,240" />
+          <path d="M50,240 L520,240" />
+          <path d="M230,240 L230,250 M217,250 L243,250 M222,256 L238,256 M227,262 L233,262" />
+        </g>
+        <g id="tone-modern">
+          <path class="part-tone" stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+            d="M300,80 L300,100 L290,106 L310,118 L290,130 L310,142 L290,154 L300,160 L300,185 M285,185 L315,185 M285,195 L315,195 M300,195 L300,240" />
+          <circle cx="300" cy="80" r="3.5" fill="#cfcfcf" />
+          <path class="part-tone" stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+            d="M284,152 L318,104 M316.5,112.9 L318,104 L310.1,108.4" />
+          <circle cx="300" cy="240" r="3.5" fill="#cfcfcf" />
+          <text x="320" y="125" fill="#999" font-size="11">Tone pot</text>
+          <text x="320" y="139" fill="#f1c40f" font-size="11" font-weight="bold" class="lbl-rt">250.0 kΩ</text>
+          <text x="320" y="153" fill="#999" font-size="11" class="lbl-tset">on 10.0</text>
+          <text x="320" y="188" fill="#999" font-size="11">Tone cap</text>
+          <text x="320" y="202" fill="#f1c40f" font-size="11" font-weight="bold" class="lbl-ct">0.047 µF</text>
+        </g>
+        <g id="tone-fifties" style="display:none">
+          <path class="part-tone" stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+            d="M520,240 L600,240 M600,80 L600,100 L590,106 L610,118 L590,130 L610,142 L590,154 L600,160 L600,185 M585,185 L615,185 M585,195 L615,195 M600,195 L600,240" />
+          <circle cx="600" cy="80" r="3.5" fill="#cfcfcf" />
+          <path class="part-tone" stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+            d="M584,152 L618,104 M616.5,112.9 L618,104 L610.1,108.4" />
+          <circle cx="600" cy="240" r="3.5" fill="#cfcfcf" />
+          <text x="620" y="125" fill="#999" font-size="11">Tone pot</text>
+          <text x="620" y="139" fill="#f1c40f" font-size="11" font-weight="bold" class="lbl-rt">250.0 kΩ</text>
+          <text x="620" y="153" fill="#999" font-size="11" class="lbl-tset">on 10.0</text>
+          <text x="620" y="188" fill="#999" font-size="11">Tone cap</text>
+          <text x="620" y="202" fill="#f1c40f" font-size="11" font-weight="bold" class="lbl-ct">0.047 µF</text>
+        </g>
+        <g stroke="#cfcfcf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path class="part-bleed" id="bleed-cap" style="display:none"
+            d="M380,80 L380,45 L426,45 M426,35 L426,55 M434,35 L434,55 M434,45 L480,45 L480,80" />
+          <path class="part-bleed" id="bleed-parallel" style="display:none"
+            d="M380,80 L380,45 L426,45 M426,35 L426,55 M434,35 L434,55 M434,45 L480,45 L480,80 M380,45 L380,20 L398,20 L403,12 L411,28 L419,12 L427,28 L435,12 L443,28 L451,12 L456,20 L480,20 L480,45" />
+          <path class="part-bleed" id="bleed-hybrid" style="display:none"
+            d="M380,80 L380,76 L373,73 L387,67 L373,61 L387,55 L380,52 L380,45 L426,45 M426,35 L426,55 M434,35 L434,55 M434,45 L480,45 L480,80 M380,45 L380,20 L398,20 L403,12 L411,28 L419,12 L427,28 L435,12 L443,28 L451,12 L456,20 L480,20 L480,45" />
+          <path class="part-bleed" id="bleed-series" style="display:none"
+            d="M380,80 L380,45 L395,45 M395,35 L395,55 M403,35 L403,55 M403,45 L412,45 L417,37 L425,53 L433,37 L441,53 L449,37 L454,45 L480,45 L480,80" />
+        </g>
+        <g id="bleed-labels" style="display:none">
+          <circle cx="380" cy="80" r="3.5" fill="#cfcfcf" />
+          <circle cx="480" cy="80" r="3.5" fill="#cfcfcf" />
+          <text x="490" y="40" fill="#999" font-size="11">Treble bleed</text>
+          <text x="490" y="54" fill="#f1c40f" font-size="11" font-weight="bold" id="lbl-tb">1 nF</text>
+        </g>
+        <g fill="#cfcfcf">
+          <circle cx="520" cy="80" r="3.5" />
+          <circle cx="400" cy="240" r="3.5" />
+          <circle cx="520" cy="240" r="3.5" />
+        </g>
+        <rect class="part-pickup pickup-box" x="16" y="54" width="244" height="142" rx="6" fill="none" stroke="#555" stroke-dasharray="4" />
+        <g fill="#999" font-size="11">
+          <text x="20" y="50">Pickup (one coil)</text>
+          <text x="640" y="70" text-anchor="end">To amp</text>
+          <text x="82" y="164">String</text>
+          <text x="82" y="177">signal</text>
+          <text x="540" y="152">Cable</text>
+          <text x="410" y="195">Volume pot</text>
+        </g>
+        <g fill="#f1c40f" font-size="11" font-weight="bold">
+          <text x="110" y="108" text-anchor="middle" id="lbl-rp">6.0 kΩ</text>
+          <text x="190" y="108" text-anchor="middle" id="lbl-l">2.4 H</text>
+          <text x="540" y="166" id="lbl-cable">450 pF</text>
+          <text x="410" y="209" id="lbl-rvol">250.0 kΩ</text>
+          <text x="410" y="223" id="lbl-vset" fill="#999" font-weight="normal">on 10.0</text>
+        </g>
+        <g class="hit" fill="transparent">
+          <rect data-goto="pickup" x="15" y="38" width="250" height="175" />
+          <rect data-goto="pots" x="280" y="92" width="95" height="125" />
+          <rect data-goto="pots" x="380" y="95" width="95" height="135" />
+          <rect data-goto="wiring" x="368" y="4" width="200" height="66" />
+          <rect data-goto="cable" x="498" y="132" width="78" height="85" />
+          <rect data-goto="pots" x="580" y="92" width="100" height="125" />
+        </g>
+      </svg>
+    </div>
+      </div>
+    </details>
+    </div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Build 2026.11.29-2</span></div>
     <div class="why-backdrop" id="why-backdrop" hidden></div>
     <div class="why-sheet" id="why-sheet" role="dialog" aria-modal="true" aria-labelledby="why-title" hidden>
       <div class="why-head">
@@ -612,7 +639,7 @@
 </div>
 <script>
 /* Guitar Tone Filter Simulator. (c) 2026 G$ Luthier Services. All rights reserved. Unauthorized copying or redistribution is prohibited. */
-(function(){var _a=document.querySelectorAll('#tone-sim .cap-btn');var _b=2;var _c=document.getElementById('toneKnob2');var _d=document.getElementById('volKnob2');var _e=document.getElementById('k-val2');var _f=document.getElementById('v-val2');var _g=document.getElementById('c-val');var _h=document.getElementById('cap-note');var _i=document.getElementById('cap-pair');var _j=[{uF:0.015,pot:null,note:'Smallest: rolled down, a vocal midrange peak. The neck-pickup "woman tone".'},{uF:0.022,pot:500,note:'Classic humbucker choice: a smooth roll-off without turning muddy.'},{uF:0.047,pot:250,note:'Classic single-coil choice: the strongest cut; rolled down, dark and thick.'}];var _k=document.getElementById('toneKnob');var _l=document.getElementById('k-val');var _m=document.getElementById('volKnob');var _n=document.getElementById('v-val');var _o=document.getElementById('pickup');var _p=document.getElementById('p-val');var _q=document.querySelectorAll('#tone-sim .bleed-btn');var _r=document.getElementById('bleed-recipe-row');var _s=document.getElementById('bleed-recipe');var _t=document.getElementById('bleed-suggest');var _u=document.getElementById('bleed-note');var _v=document.getElementById('bleed-custom');var _w=document.getElementById('tb-cap');var _x=document.getElementById('tb-cap-val');var _y=document.getElementById('tb-res');var _z=document.getElementById('tb-res-val');var _A=document.getElementById('tb-res-group');var _B=document.getElementById('fc-readout');var _C=document.getElementById('r-readout');var _D=document.querySelectorAll('#tone-sim .pot-btn');var _E=document.querySelectorAll('#tone-sim .wire-btn');var _F=document.getElementById('curvePath');var _G=document.getElementById('lbl-rp');var _H=document.getElementById('lbl-l');var _I=document.getElementById('lbl-rvol');var _J=document.getElementById('lbl-vset');var _K=document.querySelectorAll('#tone-sim .lbl-rt');var _L=document.querySelectorAll('#tone-sim .lbl-tset');var _M=document.querySelectorAll('#tone-sim .lbl-ct');var _N=document.getElementById('lbl-tb');var _O=document.getElementById('tone-modern');var _P=document.getElementById('tone-fifties');var _Q=document.getElementById('bleed-labels');var _R={cap:document.getElementById('bleed-cap'),parallel:document.getElementById('bleed-parallel'),hybrid:document.getElementById('bleed-hybrid'),series:document.getElementById('bleed-series')};var _T=250;var _U=null;var _V='modern';var _W=3.0,_X=6000,_Y=450e-12;var _Z=1/2000,_aa=50e-12,_ba=0.35,_ca=1900;function _da(_ea){var _fa=_ea/_ca,_ga=1+_fa*_fa;return[1-_ba*_fa*_fa/_ga,-_ba*_fa/_ga];}var _ha=30;var _ia=document.getElementById('cable-len');var _ja=document.getElementById('cable-val');var _ka=document.getElementById('setup-readout');var _la=document.querySelectorAll('#tone-sim .cable-btn');var _ma=document.getElementById('lbl-cable');var _na={cap:[{name:'Generic',C:1e-9,pot:null},{name:'Small, for 500k',C:180e-12,pot:500},{name:'Small',C:200e-12,pot:null},{name:'Custom',custom:true}],parallel:[{name:'Standard',C:1e-9,R:100000,pot:250},{name:'Smoother sweep',C:1e-9,R:150000,pot:250},{name:'Humbucker',C:680e-12,R:150000,pot:500},{name:'Humbucker, subtle',C:470e-12,R:220000,pot:500},{name:'With series resistor',C:1.2e-9,R:130000,Rs:20000,pot:null},{name:'Custom',custom:true}],series:[{name:'Standard',C:1.2e-9,R:130000,pot:250},{name:'Lighter',C:1e-9,R:130000,pot:null},{name:'Custom',custom:true}]};var _ra={none:'No bleed: treble fades as the volume drops.',cap:'Simplest; most treble, can turn thin.',parallel:'Most common; changes the volume sweep.',series:'Keeps the normal sweep and more body.'};var _sa='none';var _ta={cap:0,parallel:0,series:0};var _ua={cap:false,parallel:false,series:false};function _va(_pa){var _wa=Math.round(_pa*1e12);return _wa>=1000?(_wa/1000).toFixed(_wa%1000===0?0:1)+' nF':Math.round(_wa)+' pF';}function _xa(_qa){return Math.round(_qa/1000)+' kΩ';}function _ya(_za,_Aa){var _Ba=_va(_za.C);if(_Aa==='cap')return _Ba;_Ba+=(_Aa==='series'?' + ':' ∥ ')+_xa(_za.R);if(_za.Rs)_Ba+=' + '+_xa(_za.Rs);return _Ba;}function _Ca(){if(_sa==='none')return null;var _za=_na[_sa][_ta[_sa]];if(_za.custom){_za={C:parseFloat(_w.value)*1e-12,R:parseFloat(_y.value)*1000,custom:true,pot:null};}return{type:_sa,C:_za.C,R:_za.R,Rs:_za.Rs,recipe:_za};}function _Da(_Aa){var _Ea=_na[_Aa];for(var _Fa=0;_Fa<_Ea.length;_Fa++)if(_Ea[_Fa].pot===_T)return _Fa;return 0;}function _Ga(){if(_sa==='none')return;var _Ea=_na[_sa];_s.innerHTML='';_Ea.forEach(function(_za,_Fa){var _Ha=document.createElement('option');_Ha.value=_Fa;_Ha.textContent=(_za.pot===_T?'★ ':'')+_za.name+(_za.custom?': set your own values':': '+_ya(_za,_sa));_s.appendChild(_Ha);});_s.value=_ta[_sa];}var _Ia=50,_Ja=550,_Ka=10,_La=263.3;var _Ma=20,_Na=20000;var _Oa=20,_Pa=-60;var _Qa=Math.log10(_Ma),_Ra=Math.log10(_Na);var _Sa=300,_Ta=[];for(var _Fa=0;_Fa<=_Sa;_Fa++)_Ta.push(Math.pow(10,_Qa+(_Fa/_Sa)*(_Ra-_Qa)));function _Ua(_ea){return _Ia+((Math.log10(_ea)-_Qa)/(_Ra-_Qa))*(_Ja-_Ia);}function _Va(_Wa){var _Xa=isFinite(_Wa)?Math.max(_Pa,Math.min(_Oa,_Wa)):_Pa;return _Ka+((_Oa-_Xa)/(_Oa-_Pa))*(_La-_Ka);}var _Ya=[0,0];function _Za(_ab,_bb){return[_ab[0]+_bb[0],_ab[1]+_bb[1]];}function _cb(_ab,_bb){return[_ab[0]*_bb[0]-_ab[1]*_bb[1],_ab[0]*_bb[1]+_ab[1]*_bb[0]];}function _db(_ab,_bb){var _ga=_bb[0]*_bb[0]+_bb[1]*_bb[1];return[(_ab[0]*_bb[0]+_ab[1]*_bb[1])/_ga,(_ab[1]*_bb[0]-_ab[0]*_bb[1])/_ga];}function _eb(_ab){return _db([1,0],_ab);}function _fb(_fa){return(Math.pow(81,_fa)-1)/80;}function _gb(_hb,_bb){if(!_bb)return _Ya;if(_bb.type==='series')return _eb([_bb.R,-1/(_hb*_bb.C)]);var _ib=[0,_hb*_bb.C];if(_bb.type==='parallel')_ib=_Za(_ib,[1/_bb.R,0]);if(_bb.Rs)_ib=_eb(_Za([_bb.Rs,0],_eb(_ib)));return _ib;}function _jb(_ea,_kb){var _hb=2*Math.PI*_ea;var _lb=_kb.R_p!=null?_kb.R_p:_X,_mb=_kb.L!=null?_kb.L:_W;var _nb=_eb(_Za([_lb,0],_cb([0,_hb*_mb],_da(_ea))));var _ob=_eb([_kb.R_t,-1/(_hb*_kb.C_t)]);var _rb=_Za([1/_kb.R_high,0],_gb(_hb,_kb.bleed));var _tb=_Za([0,_hb*_aa],_kb.wiring==='modern'?_ob:_Ya);var _ub=_Za([1/_kb.R_low,_hb*(_kb.C_ext!=null?_kb.C_ext:_Y)],_kb.wiring==='fifties'?_ob:_Ya);var _vb=_Za(_rb,_ub);var _wb=_db(_nb,_Za(_Za(_nb,_tb),_db(_cb(_rb,_ub),_vb)));return _db(_cb(_wb,_rb),_vb);}var _xb=0.5;function _yb(_zb){var _Ab=-1,_Bb=_zb.length;for(var _Fa=1;_Fa<_Bb-1;_Fa++){if(_Ta[_Fa]<200||!(_zb[_Fa]>_zb[_Fa-1]&&_zb[_Fa]>=_zb[_Fa+1]))continue;var _Cb=_zb[_Fa],_Db=_Fa-1;while(_Db>=0&&_zb[_Db]<=_zb[_Fa]){_Cb=Math.min(_Cb,_zb[_Db]);_Db--;}var _Eb=_zb[_Fa],_Fb=_Fa+1;while(_Fb<_Bb&&_zb[_Fb]<=_zb[_Fa]){_Eb=Math.min(_Eb,_zb[_Fb]);_Fb++;}var _Gb=_zb[_Fa]-Math.max(_Db<0?-Infinity:_Cb,_Fb>=_Bb?-Infinity:_Eb);if(!isFinite(_Gb))_Gb=_zb[_Fa]-Math.max(_Cb,_Eb);if(_Gb>=_xb)_Ab=_Fa;}return _Ab;}function _Hb(_ga){return(_ga>=0?'+':'−')+Math.abs(_ga).toFixed(1)+' dB';}function _Ib(_ea,_kb){var _Jb=_jb(_ea,_kb);return 20*Math.log10(Math.hypot(_Jb[0],_Jb[1]));}var _Kb=(function(){var _Lb=null,_Mb=false,_Nb=null,_Ob=0,_Pb=0;var _Qb=null,_Rb=null,_Sb=null,_Tb=null,_Ub={};var _Vb=null,_Wb=false,_Xb=0;var _Yb={note:{notes:[110.0],period:2.4,spread:0,sustain:20,level:0.35},power:{notes:[82.41,123.47,164.81],period:3.6,spread:0.012,sustain:20,level:0.6},chord:{notes:[82.41,123.47,164.81,207.65,246.94,329.63],period:4.0,spread:0.018,sustain:18,level:0.35}};function _bc(_cc,_dc,_ec,_fc,_gc,_ac){var _Bb=Math.max(2,Math.round(_fc/_ec)),_hc=new Float32Array(_Bb),_ic=0,_Fa;for(_Fa=0;_Fa<_Bb;_Fa++){var _za=Math.random()*2-1;_ic=0.6*_za+0.4*_ic;_hc[_Fa]=_ic;}var _jc=Math.pow(10,-3/(_ac*_ec)),_kc=0;for(_Fa=_dc;_Fa<_cc.length;_Fa++){var _lc=(_kc+1)%_Bb,_Xa=_hc[_kc];_cc[_Fa]+=_Xa*_gc;_hc[_kc]=_jc*(0.85*_Xa+0.15*_hc[_lc]);_kc=_lc;}}function _mc(_nc,_oc){var _pc=_Yb[_nc],_fc=_Lb.sampleRate,_qc=0.3;var _rc=Math.round(_fc*(_pc.period+_qc));var _bb=_Lb.createBuffer(1,_rc,_fc),_ga=_bb.getChannelData(0),_Zb=_pc.notes.slice(),_Fa;if(_oc)_Zb.reverse();_Zb.forEach(function(_ea,_Fb){_bc(_ga,Math.round(_Fb*_pc.spread*_fc),_ea,_fc,1,_pc.sustain);});var _sc=Math.round(_fc*0.05),_tc=Math.round(_sc/2),_uc=[],_Db;for(_Db=0;_Db+_sc<=_rc;_Db+=_tc){var _vc=0;for(_Fa=_Db;_Fa<_Db+_sc;_Fa++)_vc+=_ga[_Fa]*_ga[_Fa];_uc.push(Math.sqrt(_vc/_sc));}var _wc=Math.round(0.25*_fc/_tc),_xc=_uc[Math.min(_wc,_uc.length-1)]||1e-9;var _yc=_uc.map(function(_Xa,_Fb){if(_Fb<_wc)return 1;return Math.min(6,_xc/Math.max(_Xa,1e-9));});for(_Fa=0;_Fa<_rc;_Fa++){var _zc=_Fa/_tc,_Ac=Math.min(_yc.length-1,Math.floor(_zc)),_Bc=Math.min(_yc.length-1,_Ac+1);var _Ba=Math.min(1,_zc-_Ac);_ga[_Fa]*=_yc[_Ac]*(1-_Ba)+_yc[_Bc]*_Ba;}var _Cc=0;for(_Fa=0;_Fa<_rc;_Fa++)_Cc=Math.max(_Cc,Math.abs(_ga[_Fa]));for(_Fa=0;_Fa<_rc;_Fa++)_ga[_Fa]*=_pc.level/_Cc;var _Dc=Math.round(_fc*_qc);for(_Fa=0;_Fa<_Dc;_Fa++)_ga[_rc-1-_Fa]*=_Fa/_Dc;return _bb;}function _Ec(_Fc,_Gc,_Hc){var _Bb=_Fc.length,_Fa,_Db,_Fb,_rc;for(_Fa=1,_Db=0;_Fa<_Bb;_Fa++){var _Ic=_Bb>>1;for(;_Db&_Ic;_Ic>>=1)_Db^=_Ic;_Db^=_Ic;if(_Fa<_Db){var _Ba=_Fc[_Fa];_Fc[_Fa]=_Fc[_Db];_Fc[_Db]=_Ba;_Ba=_Gc[_Fa];_Gc[_Fa]=_Gc[_Db];_Gc[_Db]=_Ba;}}for(_rc=2;_rc<=_Bb;_rc<<=1){var _Jc=2*Math.PI/_rc*(_Hc?1:-1),_Kc=Math.cos(_Jc),_Lc=Math.sin(_Jc);for(_Fa=0;_Fa<_Bb;_Fa+=_rc){var _Mc=1,_Nc=0;for(_Fb=0;_Fb<_rc/2;_Fb++){var _Oc=_Fc[_Fa+_Fb],_Pc=_Gc[_Fa+_Fb];var _Qc=_Fc[_Fa+_Fb+_rc/2]*_Mc-_Gc[_Fa+_Fb+_rc/2]*_Nc;var _Rc=_Fc[_Fa+_Fb+_rc/2]*_Nc+_Gc[_Fa+_Fb+_rc/2]*_Mc;_Fc[_Fa+_Fb]=_Oc+_Qc;_Gc[_Fa+_Fb]=_Pc+_Rc;_Fc[_Fa+_Fb+_rc/2]=_Oc-_Qc;_Gc[_Fa+_Fb+_rc/2]=_Pc-_Rc;var _Sc=_Mc*_Kc-_Nc*_Lc;_Nc=_Mc*_Lc+_Nc*_Kc;_Mc=_Sc;}}}}function _Tc(_kb,_fc){var _Sa=4096,_Fc=new Float64Array(_Sa),_Gc=new Float64Array(_Sa),_Fb;for(_Fb=0;_Fb<=_Sa/2;_Fb++){var _Jb=_jb(Math.max(1,_Fb*_fc/_Sa),_kb);_Fc[_Fb]=_Jb[0];_Gc[_Fb]=_Jb[1];if(_Fb>0&&_Fb<_Sa/2){_Fc[_Sa-_Fb]=_Jb[0];_Gc[_Sa-_Fb]=-_Jb[1];}}_Gc[_Sa/2]=0;_Ec(_Fc,_Gc,true);var _Uc=2048,_bb=_Lb.createBuffer(1,_Uc,_fc),_ga=_bb.getChannelData(0),_Dc=512;for(_Fb=0;_Fb<_Uc;_Fb++){var _hb=_Fb<_Uc-_Dc?1:0.5*(1+Math.cos(Math.PI*(_Fb-(_Uc-_Dc))/_Dc));_ga[_Fb]=_Fc[_Fb]/_Sa*_hb;}return _bb;}function _Vc(){_Wb=false;_Xb=Date.now();if(!_Lb||!_Vb)return;var _Ba=_Lb.currentTime,_Wc=_Lb.createConvolver(),_Xc=_Lb.createGain();_Wc.normalize=false;_Wc.buffer=_Tc(_Vb,_Lb.sampleRate);_Xc.gain.setValueAtTime(0,_Ba);_Xc.gain.linearRampToValueAtTime(1,_Ba+0.04);_Qb.connect(_Wc);_Wc.connect(_Xc);_Xc.connect(_Tb.input);if(_Rb){var _Yc=_Rb,_Zc=_Sb;_Zc.gain.setValueAtTime(_Zc.gain.value,_Ba);_Zc.gain.linearRampToValueAtTime(0,_Ba+0.04);setTimeout(function(){try{_Qb.disconnect(_Yc);_Yc.disconnect();_Zc.disconnect();}catch(_vc){}},120);}_Rb=_Wc;_Sb=_Xc;}function _ad(_kb){_Vb=_kb;if(!_Lb||_Wb)return;var _bd=Math.max(0,40-(Date.now()-_Xb));_Wb=true;setTimeout(_Vc,_bd);}function _cd(){var _dd=_Lb.createWaveShaper(),_Bb=2048,_ed=new Float32Array(_Bb),_fd=2;for(var _Fa=0;_Fa<_Bb;_Fa++){var _fa=_Fa/(_Bb-1)*2-1;_ed[_Fa]=Math.tanh(_fd*(_fa+0.08*_fa*_fa))/Math.tanh(_fd);}_dd.curve=_ed;_dd.oversample='4x';var _gd=_Lb.createBiquadFilter();_gd.type='highpass';_gd.frequency.value=80;_gd.Q.value=0.7;var _hd=_Lb.createBiquadFilter();_hd.type='lowpass';_hd.frequency.value=7000;_hd.Q.value=0.6;var _id=_Lb.createGain();_id.gain.value=0.6;_dd.connect(_gd);_gd.connect(_hd);_hd.connect(_id);return{input:_dd,master:_id};}function _jd(){if(_Lb)return;var _kd=window.AudioContext||window.webkitAudioContext;_Lb=new _kd();_Qb=_Lb.createGain();_Tb=_cd();_Tb.master.connect(_Lb.destination);}function _ld(_nc,_oc){var _md=_nc+(_oc?'u':'d');if(!_Ub[_md])_Ub[_md]=_mc(_nc,_oc);return _Ub[_md];}function _nd(){var _nc=document.getElementById('sound-select').value,_pc=_Yb[_nc];while(_Ob<_Lb.currentTime+0.3){var _od=_Lb.createBufferSource();_od.buffer=_ld(_nc,_nc==='chord'&&_Pb%2===1);_od.connect(_Qb);_od.start(_Ob);_Pb++;_Ob+=_pc.period;}}function _dc(){_jd();if(_Lb.resume)_Lb.resume();_Vc();_Tb.master.gain.cancelScheduledValues(_Lb.currentTime);_Tb.master.gain.setValueAtTime(0.6,_Lb.currentTime);_Ob=_Lb.currentTime+0.05;_Pb=0;_nd();_Nb=setInterval(_nd,100);_Mb=true;}function _pd(){if(!_Mb)return;clearInterval(_Nb);_Nb=null;_Mb=false;var _Ba=_Lb.currentTime;_Tb.master.gain.setValueAtTime(_Tb.master.gain.value,_Ba);_Tb.master.gain.linearRampToValueAtTime(0,_Ba+0.15);setTimeout(function(){if(!_Mb&&_Lb.suspend)_Lb.suspend();},250);}return{toggle:function(){if(_Mb)_pd();else _dc();return _Mb;},stop:_pd,isPlaying:function(){return _Mb;},setParams:_ad,renderOffline:function(_kb,_nc,_qd){var _rd=[_Lb,_Qb,_Tb,_Rb,_Sb,_Ub,_Vb];var _Yc=new OfflineAudioContext(1,Math.round(44100*_qd),44100);_Lb=_Yc;_Ub={};_Rb=null;_Sb=null;_Vb=_kb;_Qb=_Lb.createGain();_Tb=_cd();_Tb.master.connect(_Lb.destination);_Vc();var _sd=_Yb[_nc].period,_td=0,_Bb=0;for(_td=0;_td<_qd;_td+=_sd,_Bb++){var _od=_Lb.createBufferSource();_od.buffer=_ld(_nc,_nc==='chord'&&_Bb%2===1);_od.connect(_Qb);_od.start(_td);}var _ud=_Yc.startRendering();_Lb=_rd[0];_Qb=_rd[1];_Tb=_rd[2];_Rb=_rd[3];_Sb=_rd[4];_Ub=_rd[5];_Vb=_rd[6];return _ud;}};})();function _vd(_Xa){return(_Xa/1000).toFixed(1)+' kΩ';}function _wd(_fa){return(_fa*10).toFixed(1);}function _xd(_sb){_r.hidden=!_sb;_u.textContent=_ra[_sa];_q.forEach(function(_bb){_bb.classList.toggle('active',_bb.getAttribute('data-style')===_sa);});if(!_sb)return;var _za=_sb.recipe;_v.hidden=!_za.custom;_A.style.display=_sa==='cap'?'none':'';_x.textContent=_va(parseFloat(_w.value)*1e-12);_z.textContent=_y.value+' kΩ';var _yd='',_zd=false;if(_T===500&&_sa!=='series'&&_sb.C>=1e-9){_yd='With 500k pots, 1 nF or more can sound thin and harsh. Try 470–680 pF.';_zd=true;}else if(_za.pot&&_za.pot!==_T){_yd='This recipe is meant for '+_za.pot+'k pots. Your pots are '+_T+'k; try a ★ recipe.';_zd=true;}else if(_za.pot===_T){_yd='★ Suggested for your '+_T+'k pots';}else if(!_za.custom){_yd='Works with 250k or 500k pots.';}_t.textContent=_yd;_t.classList.toggle('warn',_zd);}function _Ad(){var _Bd=_T*1000;var _Cd=_k.value/100;var _Dd=_m.value/100;var _Ed=_j[_b];var _qb=_Ed.uF*1e-6;var _sb=_Ca();_X=parseFloat(_o.value);_W=_X*_Z;var _Fd=parseInt(_ia.value,10);_Y=_Fd*_ha*1e-12;_ja.textContent=_Fd+' ft · '+Math.round(_Fd*_ha)+' pF';_ma.textContent=Math.round(_Fd*_ha)+' pF';var _pb=_Cd<=0.5?_Bd*0.1*(_Cd/0.5):_Bd*(0.1+0.9*((_Cd-0.5)/0.5));var _Gd=_fb(_Dd);var _Hd={R_t:_pb,C_t:_qb,R_low:Math.max(1,_Bd*_Gd),R_high:Math.max(1,_Bd*(1-_Gd)),wiring:_V,bleed:_sb,R_p:_X,L:_W,C_ext:_Y};_C.textContent=_T;_g.textContent=_Ed.uF.toFixed(3)+' µF';_h.textContent=_Ed.note;_i.textContent=_Ed.pot===_T?'★ Classic pairing with your '+_T+'k pots':_Ed.pot?'Classic pairing is with '+_Ed.pot+'k pots':'A specialty choice; works with 250k or 500k pots';_p.textContent=_vd(_X)+' · ~'+_W.toFixed(1)+' H';_l.textContent=_Cd===1?'10.0 (Wide Open)':_Cd===0?'0.0 (Fully Dark)':_wd(_Cd);_n.textContent=_Dd===1?'10.0 (Full)':_Dd===0?'0.0 (Off)':_wd(_Dd);_c.value=_k.value;_d.value=_m.value;_e.textContent=_wd(_Cd);_f.textContent=_wd(_Dd);_a.forEach(function(_bb){_bb.classList.toggle('active',parseInt(_bb.getAttribute('data-cap'),10)===_b);});_G.textContent=_vd(_X);_H.textContent=_W.toFixed(1)+' H';_I.textContent=_vd(_Bd);_J.textContent='on '+_wd(_Dd);_K.forEach(function(_Id){_Id.textContent=_vd(_pb);});_L.forEach(function(_Id){_Id.textContent='on '+_wd(_Cd);});_M.forEach(function(_Id){_Id.textContent=_Ed.uF.toFixed(3)+' µF';});_O.style.display=_V==='modern'?'':'none';_P.style.display=_V==='fifties'?'':'none';var _Jd=!_sb?'none':_sb.Rs?'hybrid':_sb.type;Object.keys(_R).forEach(function(_Fb){_R[_Fb].style.display=_Fb===_Jd?'':'none';});_Q.style.display=_sb?'':'none';_N.textContent=_sb?_ya(_sb,_sb.type):'';_xd(_sb);_U=_Hd;if(!_Kd)_Kb.setParams(_Hd);var _Ld=_Ta.map(function(_ea){return _Ib(_ea,_Hd);});var _ga='';for(var _Fa=0;_Fa<_Ta.length;_Fa++){_ga+=(_Fa===0?'M':'L')+_Ua(_Ta[_Fa]).toFixed(1)+','+_Va(_Ld[_Fa]).toFixed(1)+' ';}_F.setAttribute('d',_ga);_Md=_Ld;var _Nd=_yb(_Ld);var _Od=_Nd<0?null:Math.round(_Ta[_Nd]).toLocaleString()+' Hz ('+_Hb(_Ld[_Nd]-_Ld[0])+')';var _Pd=_Od?'Peak '+_Od:'No clear peak';_Qd=_Od||'none';_Rd=_Sd(_Cd,_Dd,_Ed,_Fd,_sb);if(_Dd===0){_B.textContent='Muted';_ka.textContent='Volume is off';_Td='muted';return;}var _Ud=_Ld[0],_Vd=0;for(var _Db=1;_Db<_Ld.length;_Db++)if(_Ld[_Db]>_Ld[_Vd])_Vd=_Db;var _Wd=null;for(var _Fb=Math.max(_Vd,1);_Fb<_Ld.length;_Fb++){if(_Ld[_Fb]<_Ud-3){var _Ba=(_Ud-3-_Ld[_Fb-1])/(_Ld[_Fb]-_Ld[_Fb-1]);_Wd=_Ta[_Fb-1]*Math.pow(_Ta[_Fb]/_Ta[_Fb-1],isFinite(_Ba)?_Ba:0);break;}}_B.textContent=_Wd===null?'> 20,000 Hz':Math.round(_Wd).toLocaleString()+' Hz';_Td=_B.textContent;_ka.textContent=_Pd+' · Cutoff '+_B.textContent;}_a.forEach(function(_Xd){_Xd.addEventListener('click',function(){_b=parseInt(_Xd.getAttribute('data-cap'),10);_Ad();});});_c.addEventListener('input',function(){_k.value=_c.value;_Ad();});_d.addEventListener('input',function(){_m.value=_d.value;_Ad();});_k.addEventListener('input',_Ad);_m.addEventListener('input',_Ad);_o.addEventListener('input',_Ad);_q.forEach(function(_Xd){_Xd.addEventListener('click',function(){_sa=_Xd.getAttribute('data-style');if(_sa!=='none'&&!_ua[_sa]){_ta[_sa]=_Da(_sa);_ua[_sa]=true;}_Ga();_Ad();});});_s.addEventListener('change',function(){_ta[_sa]=parseInt(_s.value,10);_Ad();});_ia.addEventListener('input',_Ad);_la.forEach(function(_Xd){_Xd.addEventListener('click',function(){_la.forEach(function(_bb){_bb.classList.remove('active');});_Xd.classList.add('active');_ha=parseInt(_Xd.getAttribute('data-pf'),10);_Ad();});});_w.addEventListener('input',_Ad);_y.addEventListener('input',_Ad);_D.forEach(function(_Xd){_Xd.addEventListener('click',function(){_D.forEach(function(_bb){_bb.classList.remove('active');});_Xd.classList.add('active');_T=parseInt(_Xd.getAttribute('data-value'),10);_Ga();_Ad();});});_E.forEach(function(_Xd){_Xd.addEventListener('click',function(){_E.forEach(function(_bb){_bb.classList.remove('active');});_Xd.classList.add('active');_V=_Xd.getAttribute('data-wiring');_Ad();});});var _Yd=[],_Kd=null,_Md,_Qd,_Td,_Rd;var _Zd=document.getElementById('pinCurves'),_ae=document.getElementById('cmp-rows');var _be=document.getElementById('cmp-pin'),_ce=document.getElementById('cmp-clear');var _de=document.getElementById('cmp-hint'),_ee=document.getElementById('cmp-wrap');var _fe=['--pin1','--pin2','--pin3','--pin4'];var _ge=['9 4','3 3','10 3 2 3','5 2 1.5 2'];function _he(_kb){var _ga=_ge[_fe.indexOf(_kb.color)];return'<svg class="cmp-sw" width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke-width="2.5" stroke-dasharray="'+_ga+'" style="stroke:var('+_kb.color+')"/></svg>';}function _Sd(_je,_ke,_S,_le,_sb){var _me=[_vd(_X)+' pickup',_T+'k pots',_S.uF.toFixed(3).replace(/^0/,'')+' µF','Tone '+_wd(_je),'Vol '+_wd(_ke),_le+' ft'];if(_V==='fifties')_me.push("'50s wiring");if(_sb)_me.push((_sb.recipe&&_sb.recipe.name&&!_sb.recipe.custom?_sb.recipe.name:'custom')+' bleed');return _me.join(' · ');}function _ne(){_Zd.innerHTML='';_Yd.forEach(function(_kb){var _ga='';for(var _Fa=0;_Fa<_Ta.length;_Fa++)_ga+=(_Fa===0?'M':'L')+_Ua(_Ta[_Fa]).toFixed(1)+','+_Va(_kb.dbs[_Fa]).toFixed(1)+' ';var _Id=document.createElementNS('http://www.w3.org/2000/svg','path');_Id.setAttribute('d',_ga);_Id.setAttribute('fill','none');_Id.setAttribute('stroke-width','2.5');_Id.setAttribute('stroke-dasharray',_ge[_fe.indexOf(_kb.color)]);_Id.style.stroke='var('+_kb.color+')';_Zd.appendChild(_Id);});}function _oe(){_ae.innerHTML='';_Yd.forEach(function(_kb,_Fa){var _pe=document.createElement('tr');if(_kb===_Kd)_pe.className='listening';_pe.innerHTML='<td class="what"><button type="button" class="cmp-listen" data-l="'+_Fa+'" aria-pressed="'+(_kb===_Kd)+'">Listen</button>'+_he(_kb)+_kb.label+'</td><td>'+_kb.peak+'</td><td>'+_kb.cutoff+'</td>'+'<td><button type="button" class="cmp-x" data-x="'+_Fa+'" aria-label="Remove '+_kb.label+'">×</button></td>';_ae.appendChild(_pe);});_ee.hidden=!_Yd.length;_ce.hidden=!_Yd.length;_be.disabled=_Yd.length>=4;_de.textContent=_Yd.length>=4?'Four pinned. Remove one to add another.':_Kd?'Listening to a pinned setting. Tap Listen again to go back to the knobs.':_Yd.length?'Tap Listen on a row to hear that setting.':'Pin up to four settings to compare their curves.';_ne();}function _qe(){_Kd=null;if(_U)_Kb.setParams(_U);}_be.addEventListener('click',function(){if(_Yd.length>=4||!_Md)return;var _re=_Yd.map(function(_kb){return _kb.color;});var _ie=_fe.filter(function(_zb){return _re.indexOf(_zb)<0;})[0];_Yd.push({dbs:_Md.slice(),params:Object.assign({},_U),label:_Rd,peak:_Qd,cutoff:_Td,color:_ie});_oe();});_ce.addEventListener('click',function(){_Yd=[];_qe();_oe();});_ae.addEventListener('click',function(_vc){var _se=_vc.target.closest('[data-l]'),_fa=_vc.target.closest('[data-x]');if(_se){var _kb=_Yd[+_se.getAttribute('data-l')];if(_Kd===_kb)_qe();else{_Kd=_kb;_Kb.setParams(_kb.params);if(!_Kb.isPlaying()){try{_te(_Kb.toggle());}catch(_ue){}}}_oe();}else if(_fa){var _ve=_Yd.splice(+_fa.getAttribute('data-x'),1)[0];if(_ve===_Kd)_qe();_oe();}});var _we=document.getElementById('play-btn');var _xe=document.getElementById('sound-select');function _te(_ye){_we.textContent=_ye?'■ Stop sound':'▶ Play sound';_we.classList.toggle('on',_ye);_we.setAttribute('aria-pressed',_ye?'true':'false');}_we.addEventListener('click',function(){try{_te(_Kb.toggle());}catch(_vc){_we.textContent='Sound not supported';_we.disabled=true;}});_xe.addEventListener('change',function(){if(_Kb.isPlaying()){_Kb.stop();setTimeout(function(){_te(_Kb.toggle());},200);}});document.addEventListener('visibilitychange',function(){if(document.hidden&&_Kb.isPlaying()){_Kb.stop();_te(false);}});window.addEventListener('pagehide',function(){_Kb.stop();});if(location.hash==='#audiotest')window.__toneAudio={audio:_Kb,transfer:_jb,params:function(){return _U;}};var _ze=document.getElementById('setup-fold');var _Ae=document.getElementById('fold-hint');var _Be=document.getElementById('done-btn');var _Ce=document.getElementById('tone-sim');function _De(){_Ae.textContent=_ze.open?'Tap here to go back to the graph and knobs':'Tap to change pickup, pots, cap and wiring';_Ce.classList.toggle('setup-mode',_ze.open);}var _Fe=window.matchMedia?window.matchMedia('(min-width: 1000px)'):null;function _Ge(){if(_Fe&&_Fe.matches&&!_ze.open)_ze.open=true;}_ze.querySelector('summary').addEventListener('click',function(_vc){if(_Fe&&_Fe.matches)_vc.preventDefault();});if(_Fe){if(_Fe.addEventListener)_Fe.addEventListener('change',_Ge);else if(_Fe.addListener)_Fe.addListener(_Ge);}_ze.addEventListener('toggle',function(){_De();if(window.matchMedia&&window.matchMedia('(max-width: 600px)').matches){try{(_ze.open?_ze:_Ce).scrollIntoView({block:'start'});}catch(_vc){}}});var _He=document.getElementById('why-btn');var _Ie=document.getElementById('why-sheet');var _Je=document.getElementById('why-backdrop');var _Ke=document.getElementById('why-title');var _Le=document.getElementById('why-close');function _Me(_oa){return _Ie.querySelector('section[data-why="'+_oa+'"]');}function _Ne(){var _oa=_ze.getAttribute('data-tab');_Ie.querySelectorAll('section').forEach(function(_Oe){_Oe.hidden=_Oe.getAttribute('data-why')!==_oa;});_Ke.textContent=_Me(_oa).getAttribute('data-title');_Ie.hidden=false;_Je.hidden=false;_Ie.scrollTop=0;document.body.style.overflow='hidden';_Le.focus();}function _Pe(){if(_Ie.hidden)return;_Ie.hidden=true;_Je.hidden=true;document.body.style.overflow='';_He.focus();}_He.addEventListener('click',_Ne);_Le.addEventListener('click',_Pe);_Je.addEventListener('click',_Pe);document.addEventListener('keydown',function(_vc){if(_vc.key==='Escape')_Pe();});var _Qe=document.querySelectorAll('#tone-sim .tab-btn');var _Re=document.getElementById('why-label');function _Se(_oa){_ze.setAttribute('data-tab',_oa);_Qe.forEach(function(_bb){var _ye=_bb.getAttribute('data-tab')===_oa;_bb.classList.toggle('active',_ye);_bb.setAttribute('aria-selected',_ye?'true':'false');document.getElementById('tab-'+_bb.getAttribute('data-tab')).hidden=!_ye;});_Re.textContent=_Me(_oa).getAttribute('data-title');}_Qe.forEach(function(_bb){_bb.addEventListener('click',function(){_Se(_bb.getAttribute('data-tab'));});});document.querySelectorAll('#tone-sim .hit rect').forEach(function(_za){_za.addEventListener('click',function(){_Se(_za.getAttribute('data-goto'));});});_Se('pickup');_Be.addEventListener('click',function(){_ze.open=false;_De();try{document.getElementById('tone-sim').scrollIntoView({behavior:'smooth',block:'start'});}catch(_vc){}});_Ge();_De();var _Te=document.getElementById('help-btn');var _Ue=document.getElementById('help-panel');_Te.addEventListener('click',function(){var _Ee=_Ue.hidden;_Ue.hidden=!_Ee;_Te.setAttribute('aria-expanded',_Ee?'true':'false');_Te.textContent=_Ee?'✕ Close':'ⓘ How to use';});if(document.documentElement.getAttribute('data-look')==='notebook'){var _Ve=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;var _We=function(){document.body.className='themed '+(_Ve&&_Ve.matches?'t-cr':'t-dv');};_We();if(_Ve){if(_Ve.addEventListener)_Ve.addEventListener('change',_We);else if(_Ve.addListener)_Ve.addListener(_We);}}_Ad();})();
+(function(){var _a=document.querySelectorAll('#tone-sim .cap-btn');var _b=2;var _c=document.getElementById('toneKnob2');var _d=document.getElementById('volKnob2');var _e=document.getElementById('k-val2');var _f=document.getElementById('v-val2');var _g=document.getElementById('c-val');var _h=document.getElementById('cap-note');var _i=document.getElementById('cap-pair');var _j=[{uF:0.015,pot:null,note:'Smallest: rolled down, a vocal midrange peak. The neck-pickup "woman tone".'},{uF:0.022,pot:500,note:'Classic humbucker choice: a smooth roll-off without turning muddy.'},{uF:0.047,pot:250,note:'Classic single-coil choice: the strongest cut; rolled down, dark and thick.'}];var _k=document.getElementById('toneKnob');var _l=document.getElementById('k-val');var _m=document.getElementById('volKnob');var _n=document.getElementById('v-val');var _o=document.getElementById('pickup');var _p=document.getElementById('p-val');var _q=document.querySelectorAll('#tone-sim .bleed-btn');var _r=document.getElementById('bleed-recipe-row');var _s=document.getElementById('bleed-recipe');var _t=document.getElementById('bleed-suggest');var _u=document.getElementById('bleed-note');var _v=document.getElementById('bleed-custom');var _w=document.getElementById('tb-cap');var _x=document.getElementById('tb-cap-val');var _y=document.getElementById('tb-res');var _z=document.getElementById('tb-res-val');var _A=document.getElementById('tb-res-group');var _B=document.getElementById('fc-readout');var _C=document.getElementById('r-readout');var _D=document.getElementById('tile-pk'),_E=document.getElementById('tile-pk-n'),_F=document.getElementById('tile-pot-n');var _G=document.getElementById('tile-cable'),_H=document.getElementById('tile-cable-n');var _I=document.querySelectorAll('#tone-sim .pot-btn');var _J=document.querySelectorAll('#tone-sim .wire-btn');var _K=document.getElementById('curvePath');var _L=document.getElementById('lbl-rp');var _M=document.getElementById('lbl-l');var _N=document.getElementById('lbl-rvol');var _O=document.getElementById('lbl-vset');var _P=document.querySelectorAll('#tone-sim .lbl-rt');var _Q=document.querySelectorAll('#tone-sim .lbl-tset');var _R=document.querySelectorAll('#tone-sim .lbl-ct');var _S=document.getElementById('lbl-tb');var _T=document.getElementById('tone-modern');var _U=document.getElementById('tone-fifties');var _V=document.getElementById('bleed-labels');var _W={cap:document.getElementById('bleed-cap'),parallel:document.getElementById('bleed-parallel'),hybrid:document.getElementById('bleed-hybrid'),series:document.getElementById('bleed-series')};var _Y=250;var _Z=null;var _aa='modern';var _ba=3.0,_ca=6000,_da=450e-12;var _ea=1/2000,_fa=50e-12,_ga=0.35,_ha=1900;function _ia(_ja){var _ka=_ja/_ha,_la=1+_ka*_ka;return[1-_ga*_ka*_ka/_la,-_ga*_ka/_la];}var _ma=30;var _na=document.getElementById('cable-len');var _oa=document.getElementById('cable-val');var _pa=document.getElementById('setup-readout');var _qa=document.querySelectorAll('#tone-sim .cable-btn');var _ra=document.getElementById('lbl-cable');var _sa={cap:[{name:'Generic',C:1e-9,pot:null},{name:'Small, for 500k',C:180e-12,pot:500},{name:'Small',C:200e-12,pot:null},{name:'Custom',custom:true}],parallel:[{name:'Standard',C:1e-9,R:100000,pot:250},{name:'Smoother sweep',C:1e-9,R:150000,pot:250},{name:'Humbucker',C:680e-12,R:150000,pot:500},{name:'Humbucker, subtle',C:470e-12,R:220000,pot:500},{name:'With series resistor',C:1.2e-9,R:130000,Rs:20000,pot:null},{name:'Custom',custom:true}],series:[{name:'Standard',C:1.2e-9,R:130000,pot:250},{name:'Lighter',C:1e-9,R:130000,pot:null},{name:'Custom',custom:true}]};var _wa={none:'No bleed: treble fades as the volume drops.',cap:'Simplest; most treble, can turn thin.',parallel:'Most common; changes the volume sweep.',series:'Keeps the normal sweep and more body.'};var _xa='none';var _ya={cap:0,parallel:0,series:0};var _za={cap:false,parallel:false,series:false};function _Aa(_ua){var _Ba=Math.round(_ua*1e12);return _Ba>=1000?(_Ba/1000).toFixed(_Ba%1000===0?0:1)+' nF':Math.round(_Ba)+' pF';}function _Ca(_va){return Math.round(_va/1000)+' kΩ';}function _Da(_Ea,_Fa){var _Ga=_Aa(_Ea.C);if(_Fa==='cap')return _Ga;_Ga+=(_Fa==='series'?' + ':' ∥ ')+_Ca(_Ea.R);if(_Ea.Rs)_Ga+=' + '+_Ca(_Ea.Rs);return _Ga;}function _Ha(){if(_xa==='none')return null;var _Ea=_sa[_xa][_ya[_xa]];if(_Ea.custom){_Ea={C:parseFloat(_w.value)*1e-12,R:parseFloat(_y.value)*1000,custom:true,pot:null};}return{type:_xa,C:_Ea.C,R:_Ea.R,Rs:_Ea.Rs,recipe:_Ea};}function _Ia(_Fa){var _Ja=_sa[_Fa];for(var _Ka=0;_Ka<_Ja.length;_Ka++)if(_Ja[_Ka].pot===_Y)return _Ka;return 0;}function _La(){if(_xa==='none')return;var _Ja=_sa[_xa];_s.innerHTML='';_Ja.forEach(function(_Ea,_Ka){var _Ma=document.createElement('option');_Ma.value=_Ka;_Ma.textContent=(_Ea.pot===_Y?'★ ':'')+_Ea.name+(_Ea.custom?': set your own values':': '+_Da(_Ea,_xa));_s.appendChild(_Ma);});_s.value=_ya[_xa];}var _Na=50,_Oa=550,_Pa=10,_Qa=263.3;var _Ra=20,_Sa=20000;var _Ta=20,_Ua=-60;var _Va=Math.log10(_Ra),_Wa=Math.log10(_Sa);var _Xa=300,_Ya=[];for(var _Ka=0;_Ka<=_Xa;_Ka++)_Ya.push(Math.pow(10,_Va+(_Ka/_Xa)*(_Wa-_Va)));function _Za(_ja){return _Na+((Math.log10(_ja)-_Va)/(_Wa-_Va))*(_Oa-_Na);}function _ab(_bb){var _cb=isFinite(_bb)?Math.max(_Ua,Math.min(_Ta,_bb)):_Ua;return _Pa+((_Ta-_cb)/(_Ta-_Ua))*(_Qa-_Pa);}var _db=[0,0];function _eb(_fb,_gb){return[_fb[0]+_gb[0],_fb[1]+_gb[1]];}function _hb(_fb,_gb){return[_fb[0]*_gb[0]-_fb[1]*_gb[1],_fb[0]*_gb[1]+_fb[1]*_gb[0]];}function _ib(_fb,_gb){var _la=_gb[0]*_gb[0]+_gb[1]*_gb[1];return[(_fb[0]*_gb[0]+_fb[1]*_gb[1])/_la,(_fb[1]*_gb[0]-_fb[0]*_gb[1])/_la];}function _jb(_fb){return _ib([1,0],_fb);}function _kb(_ka){return(Math.pow(81,_ka)-1)/80;}function _lb(_mb,_gb){if(!_gb)return _db;if(_gb.type==='series')return _jb([_gb.R,-1/(_mb*_gb.C)]);var _nb=[0,_mb*_gb.C];if(_gb.type==='parallel')_nb=_eb(_nb,[1/_gb.R,0]);if(_gb.Rs)_nb=_jb(_eb([_gb.Rs,0],_jb(_nb)));return _nb;}function _ob(_ja,_pb){var _mb=2*Math.PI*_ja;var _qb=_pb.R_p!=null?_pb.R_p:_ca,_rb=_pb.L!=null?_pb.L:_ba;var _sb=_jb(_eb([_qb,0],_hb([0,_mb*_rb],_ia(_ja))));var _tb=_jb([_pb.R_t,-1/(_mb*_pb.C_t)]);var _wb=_eb([1/_pb.R_high,0],_lb(_mb,_pb.bleed));var _yb=_eb([0,_mb*_fa],_pb.wiring==='modern'?_tb:_db);var _zb=_eb([1/_pb.R_low,_mb*(_pb.C_ext!=null?_pb.C_ext:_da)],_pb.wiring==='fifties'?_tb:_db);var _Ab=_eb(_wb,_zb);var _Bb=_ib(_sb,_eb(_eb(_sb,_yb),_ib(_hb(_wb,_zb),_Ab)));return _ib(_hb(_Bb,_wb),_Ab);}var _Cb=0.5;function _Db(_Eb){var _Fb=-1,_Gb=_Eb.length;for(var _Ka=1;_Ka<_Gb-1;_Ka++){if(_Ya[_Ka]<200||!(_Eb[_Ka]>_Eb[_Ka-1]&&_Eb[_Ka]>=_Eb[_Ka+1]))continue;var _Hb=_Eb[_Ka],_Ib=_Ka-1;while(_Ib>=0&&_Eb[_Ib]<=_Eb[_Ka]){_Hb=Math.min(_Hb,_Eb[_Ib]);_Ib--;}var _Jb=_Eb[_Ka],_Kb=_Ka+1;while(_Kb<_Gb&&_Eb[_Kb]<=_Eb[_Ka]){_Jb=Math.min(_Jb,_Eb[_Kb]);_Kb++;}var _Lb=_Eb[_Ka]-Math.max(_Ib<0?-Infinity:_Hb,_Kb>=_Gb?-Infinity:_Jb);if(!isFinite(_Lb))_Lb=_Eb[_Ka]-Math.max(_Hb,_Jb);if(_Lb>=_Cb)_Fb=_Ka;}return _Fb;}function _Mb(_la){return(_la>=0?'+':'−')+Math.abs(_la).toFixed(1)+' dB';}function _Nb(_ja,_pb){var _Ob=_ob(_ja,_pb);return 20*Math.log10(Math.hypot(_Ob[0],_Ob[1]));}var _Pb=(function(){var _Qb=null,_Rb=false,_Sb=null,_Tb=0,_Ub=0;var _Vb=null,_Wb=null,_Xb=null,_Yb=null,_Zb={};var _ac=null,_bc=false,_cc=0;var _dc={note:{notes:[110.0],period:2.4,spread:0,sustain:20,level:0.35},power:{notes:[82.41,123.47,164.81],period:3.6,spread:0.012,sustain:20,level:0.6},chord:{notes:[82.41,123.47,164.81,207.65,246.94,329.63],period:4.0,spread:0.018,sustain:18,level:0.35}};function _gc(_hc,_ic,_jc,_kc,_lc,_fc){var _Gb=Math.max(2,Math.round(_kc/_jc)),_mc=new Float32Array(_Gb),_nc=0,_Ka;for(_Ka=0;_Ka<_Gb;_Ka++){var _Ea=Math.random()*2-1;_nc=0.6*_Ea+0.4*_nc;_mc[_Ka]=_nc;}var _oc=Math.pow(10,-3/(_fc*_jc)),_pc=0;for(_Ka=_ic;_Ka<_hc.length;_Ka++){var _qc=(_pc+1)%_Gb,_cb=_mc[_pc];_hc[_Ka]+=_cb*_lc;_mc[_pc]=_oc*(0.85*_cb+0.15*_mc[_qc]);_pc=_qc;}}function _rc(_sc,_tc){var _uc=_dc[_sc],_kc=_Qb.sampleRate,_vc=0.3;var _wc=Math.round(_kc*(_uc.period+_vc));var _gb=_Qb.createBuffer(1,_wc,_kc),_la=_gb.getChannelData(0),_ec=_uc.notes.slice(),_Ka;if(_tc)_ec.reverse();_ec.forEach(function(_ja,_Kb){_gc(_la,Math.round(_Kb*_uc.spread*_kc),_ja,_kc,1,_uc.sustain);});var _xc=Math.round(_kc*0.05),_yc=Math.round(_xc/2),_zc=[],_Ib;for(_Ib=0;_Ib+_xc<=_wc;_Ib+=_yc){var _Ac=0;for(_Ka=_Ib;_Ka<_Ib+_xc;_Ka++)_Ac+=_la[_Ka]*_la[_Ka];_zc.push(Math.sqrt(_Ac/_xc));}var _Bc=Math.round(0.25*_kc/_yc),_Cc=_zc[Math.min(_Bc,_zc.length-1)]||1e-9;var _Dc=_zc.map(function(_cb,_Kb){if(_Kb<_Bc)return 1;return Math.min(6,_Cc/Math.max(_cb,1e-9));});for(_Ka=0;_Ka<_wc;_Ka++){var _Ec=_Ka/_yc,_Fc=Math.min(_Dc.length-1,Math.floor(_Ec)),_Gc=Math.min(_Dc.length-1,_Fc+1);var _Ga=Math.min(1,_Ec-_Fc);_la[_Ka]*=_Dc[_Fc]*(1-_Ga)+_Dc[_Gc]*_Ga;}var _Hc=0;for(_Ka=0;_Ka<_wc;_Ka++)_Hc=Math.max(_Hc,Math.abs(_la[_Ka]));for(_Ka=0;_Ka<_wc;_Ka++)_la[_Ka]*=_uc.level/_Hc;var _Ic=Math.round(_kc*_vc);for(_Ka=0;_Ka<_Ic;_Ka++)_la[_wc-1-_Ka]*=_Ka/_Ic;return _gb;}function _Jc(_Kc,_Lc,_Mc){var _Gb=_Kc.length,_Ka,_Ib,_Kb,_wc;for(_Ka=1,_Ib=0;_Ka<_Gb;_Ka++){var _Nc=_Gb>>1;for(;_Ib&_Nc;_Nc>>=1)_Ib^=_Nc;_Ib^=_Nc;if(_Ka<_Ib){var _Ga=_Kc[_Ka];_Kc[_Ka]=_Kc[_Ib];_Kc[_Ib]=_Ga;_Ga=_Lc[_Ka];_Lc[_Ka]=_Lc[_Ib];_Lc[_Ib]=_Ga;}}for(_wc=2;_wc<=_Gb;_wc<<=1){var _Oc=2*Math.PI/_wc*(_Mc?1:-1),_Pc=Math.cos(_Oc),_Qc=Math.sin(_Oc);for(_Ka=0;_Ka<_Gb;_Ka+=_wc){var _Rc=1,_Sc=0;for(_Kb=0;_Kb<_wc/2;_Kb++){var _Tc=_Kc[_Ka+_Kb],_Uc=_Lc[_Ka+_Kb];var _Vc=_Kc[_Ka+_Kb+_wc/2]*_Rc-_Lc[_Ka+_Kb+_wc/2]*_Sc;var _Wc=_Kc[_Ka+_Kb+_wc/2]*_Sc+_Lc[_Ka+_Kb+_wc/2]*_Rc;_Kc[_Ka+_Kb]=_Tc+_Vc;_Lc[_Ka+_Kb]=_Uc+_Wc;_Kc[_Ka+_Kb+_wc/2]=_Tc-_Vc;_Lc[_Ka+_Kb+_wc/2]=_Uc-_Wc;var _Xc=_Rc*_Pc-_Sc*_Qc;_Sc=_Rc*_Qc+_Sc*_Pc;_Rc=_Xc;}}}}function _Yc(_pb,_kc){var _Xa=4096,_Kc=new Float64Array(_Xa),_Lc=new Float64Array(_Xa),_Kb;for(_Kb=0;_Kb<=_Xa/2;_Kb++){var _Ob=_ob(Math.max(1,_Kb*_kc/_Xa),_pb);_Kc[_Kb]=_Ob[0];_Lc[_Kb]=_Ob[1];if(_Kb>0&&_Kb<_Xa/2){_Kc[_Xa-_Kb]=_Ob[0];_Lc[_Xa-_Kb]=-_Ob[1];}}_Lc[_Xa/2]=0;_Jc(_Kc,_Lc,true);var _Zc=2048,_gb=_Qb.createBuffer(1,_Zc,_kc),_la=_gb.getChannelData(0),_Ic=512;for(_Kb=0;_Kb<_Zc;_Kb++){var _mb=_Kb<_Zc-_Ic?1:0.5*(1+Math.cos(Math.PI*(_Kb-(_Zc-_Ic))/_Ic));_la[_Kb]=_Kc[_Kb]/_Xa*_mb;}return _gb;}function _ad(){_bc=false;_cc=Date.now();if(!_Qb||!_ac)return;var _Ga=_Qb.currentTime,_bd=_Qb.createConvolver(),_cd=_Qb.createGain();_bd.normalize=false;_bd.buffer=_Yc(_ac,_Qb.sampleRate);_cd.gain.setValueAtTime(0,_Ga);_cd.gain.linearRampToValueAtTime(1,_Ga+0.04);_Vb.connect(_bd);_bd.connect(_cd);_cd.connect(_Yb.input);if(_Wb){var _dd=_Wb,_ed=_Xb;_ed.gain.setValueAtTime(_ed.gain.value,_Ga);_ed.gain.linearRampToValueAtTime(0,_Ga+0.04);setTimeout(function(){try{_Vb.disconnect(_dd);_dd.disconnect();_ed.disconnect();}catch(_Ac){}},120);}_Wb=_bd;_Xb=_cd;}function _fd(_pb){_ac=_pb;if(!_Qb||_bc)return;var _gd=Math.max(0,40-(Date.now()-_cc));_bc=true;setTimeout(_ad,_gd);}function _hd(){var _id=_Qb.createWaveShaper(),_Gb=2048,_jd=new Float32Array(_Gb),_kd=2;for(var _Ka=0;_Ka<_Gb;_Ka++){var _ka=_Ka/(_Gb-1)*2-1;_jd[_Ka]=Math.tanh(_kd*(_ka+0.08*_ka*_ka))/Math.tanh(_kd);}_id.curve=_jd;_id.oversample='4x';var _ld=_Qb.createBiquadFilter();_ld.type='highpass';_ld.frequency.value=80;_ld.Q.value=0.7;var _md=_Qb.createBiquadFilter();_md.type='lowpass';_md.frequency.value=7000;_md.Q.value=0.6;var _nd=_Qb.createGain();_nd.gain.value=0.6;_id.connect(_ld);_ld.connect(_md);_md.connect(_nd);return{input:_id,master:_nd};}function _od(){if(_Qb)return;var _pd=window.AudioContext||window.webkitAudioContext;_Qb=new _pd();_Vb=_Qb.createGain();_Yb=_hd();_Yb.master.connect(_Qb.destination);}function _qd(_sc,_tc){var _rd=_sc+(_tc?'u':'d');if(!_Zb[_rd])_Zb[_rd]=_rc(_sc,_tc);return _Zb[_rd];}function _sd(){var _sc=document.getElementById('sound-select').value,_uc=_dc[_sc];while(_Tb<_Qb.currentTime+0.3){var _td=_Qb.createBufferSource();_td.buffer=_qd(_sc,_sc==='chord'&&_Ub%2===1);_td.connect(_Vb);_td.start(_Tb);_Ub++;_Tb+=_uc.period;}}function _ic(){_od();if(_Qb.resume)_Qb.resume();_ad();_Yb.master.gain.cancelScheduledValues(_Qb.currentTime);_Yb.master.gain.setValueAtTime(0.6,_Qb.currentTime);_Tb=_Qb.currentTime+0.05;_Ub=0;_sd();_Sb=setInterval(_sd,100);_Rb=true;}function _ud(){if(!_Rb)return;clearInterval(_Sb);_Sb=null;_Rb=false;var _Ga=_Qb.currentTime;_Yb.master.gain.setValueAtTime(_Yb.master.gain.value,_Ga);_Yb.master.gain.linearRampToValueAtTime(0,_Ga+0.15);setTimeout(function(){if(!_Rb&&_Qb.suspend)_Qb.suspend();},250);}return{toggle:function(){if(_Rb)_ud();else _ic();return _Rb;},stop:_ud,isPlaying:function(){return _Rb;},setParams:_fd,renderOffline:function(_pb,_sc,_vd){var _wd=[_Qb,_Vb,_Yb,_Wb,_Xb,_Zb,_ac];var _dd=new OfflineAudioContext(1,Math.round(44100*_vd),44100);_Qb=_dd;_Zb={};_Wb=null;_Xb=null;_ac=_pb;_Vb=_Qb.createGain();_Yb=_hd();_Yb.master.connect(_Qb.destination);_ad();var _xd=_dc[_sc].period,_yd=0,_Gb=0;for(_yd=0;_yd<_vd;_yd+=_xd,_Gb++){var _td=_Qb.createBufferSource();_td.buffer=_qd(_sc,_sc==='chord'&&_Gb%2===1);_td.connect(_Vb);_td.start(_yd);}var _zd=_dd.startRendering();_Qb=_wd[0];_Vb=_wd[1];_Yb=_wd[2];_Wb=_wd[3];_Xb=_wd[4];_Zb=_wd[5];_ac=_wd[6];return _zd;}};})();function _Ad(_cb){return(_cb/1000).toFixed(1)+' kΩ';}function _Bd(_ka){return(_ka*10).toFixed(1);}function _Cd(_xb){_r.hidden=!_xb;_u.textContent=_wa[_xa];_q.forEach(function(_gb){_gb.classList.toggle('active',_gb.getAttribute('data-style')===_xa);});if(!_xb)return;var _Ea=_xb.recipe;_v.hidden=!_Ea.custom;_A.style.display=_xa==='cap'?'none':'';_x.textContent=_Aa(parseFloat(_w.value)*1e-12);_z.textContent=_y.value+' kΩ';var _Dd='',_Ed=false;if(_Y===500&&_xa!=='series'&&_xb.C>=1e-9){_Dd='With 500k pots, 1 nF or more can sound thin and harsh. Try 470–680 pF.';_Ed=true;}else if(_Ea.pot&&_Ea.pot!==_Y){_Dd='This recipe is meant for '+_Ea.pot+'k pots. Your pots are '+_Y+'k; try a ★ recipe.';_Ed=true;}else if(_Ea.pot===_Y){_Dd='★ Suggested for your '+_Y+'k pots';}else if(!_Ea.custom){_Dd='Works with 250k or 500k pots.';}_t.textContent=_Dd;_t.classList.toggle('warn',_Ed);}function _Fd(){var _Gd=_Y*1000;var _Hd=_k.value/100;var _Id=_m.value/100;var _Jd=_j[_b];var _vb=_Jd.uF*1e-6;var _xb=_Ha();_ca=parseFloat(_o.value);_ba=_ca*_ea;var _Kd=parseInt(_na.value,10);_da=_Kd*_ma*1e-12;_oa.textContent=_Kd+' ft · '+Math.round(_Kd*_ma)+' pF';_ra.textContent=Math.round(_Kd*_ma)+' pF';_G.textContent=Math.round(_Kd*_ma)+' pF';_H.textContent=_Kd+' ft';var _ub=_Hd<=0.5?_Gd*0.1*(_Hd/0.5):_Gd*(0.1+0.9*((_Hd-0.5)/0.5));var _Ld=_kb(_Id);var _Md={R_t:_ub,C_t:_vb,R_low:Math.max(1,_Gd*_Ld),R_high:Math.max(1,_Gd*(1-_Ld)),wiring:_aa,bleed:_xb,R_p:_ca,L:_ba,C_ext:_da};_C.textContent=_Y;_g.textContent=_Jd.uF.toFixed(3)+' µF';_F.textContent='tone cap '+_Jd.uF.toFixed(3)+' µF';_h.textContent=_Jd.note;_i.textContent=_Jd.pot===_Y?'★ Classic pairing with your '+_Y+'k pots':_Jd.pot?'Classic pairing is with '+_Jd.pot+'k pots':'A specialty choice; works with 250k or 500k pots';_p.textContent=_Ad(_ca)+' · ~'+_ba.toFixed(1)+' H';_l.textContent=_Hd===1?'10.0 (Wide Open)':_Hd===0?'0.0 (Fully Dark)':_Bd(_Hd);_n.textContent=_Id===1?'10.0 (Full)':_Id===0?'0.0 (Off)':_Bd(_Id);_c.value=_k.value;_d.value=_m.value;_e.textContent=_Bd(_Hd);_f.textContent=_Bd(_Id);_a.forEach(function(_gb){_gb.classList.toggle('active',parseInt(_gb.getAttribute('data-cap'),10)===_b);});_L.textContent=_Ad(_ca);_M.textContent=_ba.toFixed(1)+' H';_N.textContent=_Ad(_Gd);_O.textContent='on '+_Bd(_Id);_P.forEach(function(_Nd){_Nd.textContent=_Ad(_ub);});_Q.forEach(function(_Nd){_Nd.textContent='on '+_Bd(_Hd);});_R.forEach(function(_Nd){_Nd.textContent=_Jd.uF.toFixed(3)+' µF';});_T.style.display=_aa==='modern'?'':'none';_U.style.display=_aa==='fifties'?'':'none';var _Od=!_xb?'none':_xb.Rs?'hybrid':_xb.type;Object.keys(_W).forEach(function(_Kb){_W[_Kb].style.display=_Kb===_Od?'':'none';});_V.style.display=_xb?'':'none';_S.textContent=_xb?_Da(_xb,_xb.type):'';_Cd(_xb);_Z=_Md;if(!_Pd)_Pb.setParams(_Md);var _Qd=_Ya.map(function(_ja){return _Nb(_ja,_Md);});var _la='';for(var _Ka=0;_Ka<_Ya.length;_Ka++){_la+=(_Ka===0?'M':'L')+_Za(_Ya[_Ka]).toFixed(1)+','+_ab(_Qd[_Ka]).toFixed(1)+' ';}_K.setAttribute('d',_la);_Rd=_Qd;var _Sd=_Db(_Qd);var _Td=_Sd<0?null:Math.round(_Ya[_Sd]).toLocaleString()+' Hz ('+_Mb(_Qd[_Sd]-_Qd[0])+')';var _Ud=_Td?'Peak '+_Td:'No clear peak';_Vd=_Td||'none';_D.textContent=_Sd<0?'none':Math.round(_Ya[_Sd]).toLocaleString()+' Hz';_E.textContent=_Sd<0?'no clear peak':_Mb(_Qd[_Sd]-_Qd[0])+' vs. the bass';_Wd=_Xd(_Hd,_Id,_Jd,_Kd,_xb);if(_Id===0){_B.textContent='Muted';_pa.textContent='Volume is off';_Yd='muted';return;}var _Zd=_Qd[0],_ae=0;for(var _Ib=1;_Ib<_Qd.length;_Ib++)if(_Qd[_Ib]>_Qd[_ae])_ae=_Ib;var _be=null;for(var _Kb=Math.max(_ae,1);_Kb<_Qd.length;_Kb++){if(_Qd[_Kb]<_Zd-3){var _Ga=(_Zd-3-_Qd[_Kb-1])/(_Qd[_Kb]-_Qd[_Kb-1]);_be=_Ya[_Kb-1]*Math.pow(_Ya[_Kb]/_Ya[_Kb-1],isFinite(_Ga)?_Ga:0);break;}}_B.textContent=_be===null?'> 20,000 Hz':Math.round(_be).toLocaleString()+' Hz';_Yd=_B.textContent;_pa.textContent=_Ud+' · Cutoff '+_B.textContent;}_a.forEach(function(_ce){_ce.addEventListener('click',function(){_b=parseInt(_ce.getAttribute('data-cap'),10);_Fd();});});_c.addEventListener('input',function(){_k.value=_c.value;_Fd();});_d.addEventListener('input',function(){_m.value=_d.value;_Fd();});_k.addEventListener('input',_Fd);_m.addEventListener('input',_Fd);_o.addEventListener('input',_Fd);_q.forEach(function(_ce){_ce.addEventListener('click',function(){_xa=_ce.getAttribute('data-style');if(_xa!=='none'&&!_za[_xa]){_ya[_xa]=_Ia(_xa);_za[_xa]=true;}_La();_Fd();});});_s.addEventListener('change',function(){_ya[_xa]=parseInt(_s.value,10);_Fd();});_na.addEventListener('input',_Fd);_qa.forEach(function(_ce){_ce.addEventListener('click',function(){_qa.forEach(function(_gb){_gb.classList.remove('active');});_ce.classList.add('active');_ma=parseInt(_ce.getAttribute('data-pf'),10);_Fd();});});_w.addEventListener('input',_Fd);_y.addEventListener('input',_Fd);_I.forEach(function(_ce){_ce.addEventListener('click',function(){_I.forEach(function(_gb){_gb.classList.remove('active');});_ce.classList.add('active');_Y=parseInt(_ce.getAttribute('data-value'),10);_La();_Fd();});});_J.forEach(function(_ce){_ce.addEventListener('click',function(){_J.forEach(function(_gb){_gb.classList.remove('active');});_ce.classList.add('active');_aa=_ce.getAttribute('data-wiring');_Fd();});});var _de=[],_Pd=null,_Rd,_Vd,_Yd,_Wd;var _ee=document.getElementById('pinCurves'),_fe=document.getElementById('cmp-rows');var _ge=document.getElementById('cmp-pin'),_he=document.getElementById('cmp-clear');var _ie=document.getElementById('cmp-hint'),_je=document.getElementById('cmp-wrap');var _ke=['--pin1','--pin2','--pin3','--pin4'];var _le=['9 4','3 3','10 3 2 3','5 2 1.5 2'];function _me(_pb){var _la=_le[_ke.indexOf(_pb.color)];return'<svg class="cmp-sw" width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke-width="2.5" stroke-dasharray="'+_la+'" style="stroke:var('+_pb.color+')"/></svg>';}function _Xd(_oe,_pe,_X,_qe,_xb){var _re=[_Ad(_ca)+' pickup',_Y+'k pots',_X.uF.toFixed(3).replace(/^0/,'')+' µF','Tone '+_Bd(_oe),'Vol '+_Bd(_pe),_qe+' ft'];if(_aa==='fifties')_re.push("'50s wiring");if(_xb)_re.push((_xb.recipe&&_xb.recipe.name&&!_xb.recipe.custom?_xb.recipe.name:'custom')+' bleed');return _re.join(' · ');}function _se(){_ee.innerHTML='';_de.forEach(function(_pb){var _la='';for(var _Ka=0;_Ka<_Ya.length;_Ka++)_la+=(_Ka===0?'M':'L')+_Za(_Ya[_Ka]).toFixed(1)+','+_ab(_pb.dbs[_Ka]).toFixed(1)+' ';var _Nd=document.createElementNS('http://www.w3.org/2000/svg','path');_Nd.setAttribute('d',_la);_Nd.setAttribute('fill','none');_Nd.setAttribute('stroke-width','2.5');_Nd.setAttribute('stroke-dasharray',_le[_ke.indexOf(_pb.color)]);_Nd.style.stroke='var('+_pb.color+')';_ee.appendChild(_Nd);});}function _te(){_fe.innerHTML='';_de.forEach(function(_pb,_Ka){var _ue=document.createElement('tr');if(_pb===_Pd)_ue.className='listening';_ue.innerHTML='<td class="what"><button type="button" class="cmp-listen" data-l="'+_Ka+'" aria-pressed="'+(_pb===_Pd)+'">Listen</button>'+_me(_pb)+_pb.label+'</td><td>'+_pb.peak+'</td><td>'+_pb.cutoff+'</td>'+'<td><button type="button" class="cmp-x" data-x="'+_Ka+'" aria-label="Remove '+_pb.label+'">×</button></td>';_fe.appendChild(_ue);});_je.hidden=!_de.length;_he.hidden=!_de.length;_ge.disabled=_de.length>=4;_ie.textContent=_de.length>=4?'Four pinned. Remove one to add another.':_Pd?'Listening to a pinned setting. Tap Listen again to go back to the knobs.':_de.length?'Tap Listen on a row to hear that setting.':'Pin up to four settings to compare their curves.';_se();}function _ve(){_Pd=null;if(_Z)_Pb.setParams(_Z);}_ge.addEventListener('click',function(){if(_de.length>=4||!_Rd)return;var _we=_de.map(function(_pb){return _pb.color;});var _ne=_ke.filter(function(_Eb){return _we.indexOf(_Eb)<0;})[0];_de.push({dbs:_Rd.slice(),params:Object.assign({},_Z),label:_Wd,peak:_Vd,cutoff:_Yd,color:_ne});_te();});_he.addEventListener('click',function(){_de=[];_ve();_te();});_fe.addEventListener('click',function(_Ac){var _xe=_Ac.target.closest('[data-l]'),_ka=_Ac.target.closest('[data-x]');if(_xe){var _pb=_de[+_xe.getAttribute('data-l')];if(_Pd===_pb)_ve();else{_Pd=_pb;_Pb.setParams(_pb.params);if(!_Pb.isPlaying()){try{_ye(_Pb.toggle());}catch(_ze){}}}_te();}else if(_ka){var _Ae=_de.splice(+_ka.getAttribute('data-x'),1)[0];if(_Ae===_Pd)_ve();_te();}});var _Be=document.getElementById('play-btn');var _Ce=document.getElementById('sound-select');function _ye(_De){_Be.textContent=_De?'■ Stop sound':'▶ Play sound';_Be.classList.toggle('on',_De);_Be.setAttribute('aria-pressed',_De?'true':'false');}_Be.addEventListener('click',function(){try{_ye(_Pb.toggle());}catch(_Ac){_Be.textContent='Sound not supported';_Be.disabled=true;}});_Ce.addEventListener('change',function(){if(_Pb.isPlaying()){_Pb.stop();setTimeout(function(){_ye(_Pb.toggle());},200);}});document.addEventListener('visibilitychange',function(){if(document.hidden&&_Pb.isPlaying()){_Pb.stop();_ye(false);}});window.addEventListener('pagehide',function(){_Pb.stop();});if(location.hash==='#audiotest')window.__toneAudio={audio:_Pb,transfer:_ob,params:function(){return _Z;}};var _Ee=document.getElementById('setup-fold');var _Fe=document.getElementById('fold-hint');var _Ge=document.getElementById('done-btn');var _He=document.getElementById('tone-sim');function _Ie(){_Fe.textContent=_Ee.open?'Tap to close':'Tap to change pickup, pots, cap and wiring';_He.classList.toggle('setup-mode',_Ee.open);}var _Ke=window.matchMedia?window.matchMedia('(min-width: 920px)'):null;function _Le(){if(_Ke&&_Ke.matches&&!_Ee.open)_Ee.open=true;}_Ee.querySelector('summary').addEventListener('click',function(_Ac){if(_Ke&&_Ke.matches)_Ac.preventDefault();});if(_Ke){if(_Ke.addEventListener)_Ke.addEventListener('change',_Le);else if(_Ke.addListener)_Ke.addListener(_Le);}_Ee.addEventListener('toggle',function(){_Ie();if(_Ee.open&&window.matchMedia&&window.matchMedia('(max-width: 700px)').matches){_Ee.style.scrollMarginTop=(document.getElementById('pin-top').offsetHeight+6)+'px';try{_Ee.scrollIntoView({block:'start'});}catch(_Ac){}}});var _Me=document.getElementById('why-btn');var _Ne=document.getElementById('why-sheet');var _Oe=document.getElementById('why-backdrop');var _Pe=document.getElementById('why-title');var _Qe=document.getElementById('why-close');function _Re(_ta){return _Ne.querySelector('section[data-why="'+_ta+'"]');}function _Se(){var _ta=_Ee.getAttribute('data-tab');_Ne.querySelectorAll('section').forEach(function(_Te){_Te.hidden=_Te.getAttribute('data-why')!==_ta;});_Pe.textContent=_Re(_ta).getAttribute('data-title');_Ne.hidden=false;_Oe.hidden=false;_Ne.scrollTop=0;document.body.style.overflow='hidden';_Qe.focus();}function _Ue(){if(_Ne.hidden)return;_Ne.hidden=true;_Oe.hidden=true;document.body.style.overflow='';_Me.focus();}_Me.addEventListener('click',_Se);_Qe.addEventListener('click',_Ue);_Oe.addEventListener('click',_Ue);document.addEventListener('keydown',function(_Ac){if(_Ac.key==='Escape')_Ue();});var _Ve=document.querySelectorAll('#tone-sim .tab-btn');var _We=document.getElementById('why-label');function _Xe(_ta){_Ee.setAttribute('data-tab',_ta);_He.setAttribute('data-tab',_ta);_Ve.forEach(function(_gb){var _De=_gb.getAttribute('data-tab')===_ta;_gb.classList.toggle('active',_De);_gb.setAttribute('aria-selected',_De?'true':'false');document.getElementById('tab-'+_gb.getAttribute('data-tab')).hidden=!_De;});_We.textContent=_Re(_ta).getAttribute('data-title');}_Ve.forEach(function(_gb){_gb.addEventListener('click',function(){_Xe(_gb.getAttribute('data-tab'));});});document.querySelectorAll('#tone-sim .hit rect').forEach(function(_Ea){_Ea.addEventListener('click',function(){_Xe(_Ea.getAttribute('data-goto'));});});_Xe('pickup');_Ge.addEventListener('click',function(){_Ee.open=false;_Ie();try{document.getElementById('tone-sim').scrollIntoView({behavior:'smooth',block:'start'});}catch(_Ac){}});_Le();_Ie();var _Ye=document.getElementById('help-btn');var _Ze=document.getElementById('help-panel');_Ye.addEventListener('click',function(){var _Je=_Ze.hidden;_Ze.hidden=!_Je;_Ye.setAttribute('aria-expanded',_Je?'true':'false');_Ye.textContent=_Je?'✕ Close':'ⓘ How to use';});var _af=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;var _bf=function(){document.body.className='themed '+(_af&&_af.matches?'t-cr':'t-dv');};_bf();if(_af){if(_af.addEventListener)_af.addEventListener('change',_bf);else if(_af.addListener)_af.addListener(_bf);}_Fd();})();
 </script>
 </body>
 </html>
