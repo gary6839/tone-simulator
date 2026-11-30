@@ -305,7 +305,7 @@
   @media (min-width: 760px) and (min-aspect-ratio: 5/4) and (min-height: 501px) {
     #tone-sim .cv-main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); align-items: start; }
     #tone-sim .circ-zoom .cv-panels { max-height: calc(100vh - 150px); }
-    #tone-sim .circ-zoom #circBody { align-self: center; }
+    #tone-sim .circ-zoom #circBody { align-self: start; }
   }
   #tone-sim .circ-zoom .circ-z { display: none; }
   #tone-sim .turn-tip { display: none; margin: 0; padding: 8px 12px; border: 1px solid var(--accent, #f39c12); border-radius: 8px; text-align: center; font-size: 0.95rem; color: var(--accent, #f39c12); background: var(--accent-soft, transparent); }
@@ -316,6 +316,10 @@
   #tone-sim #circWrap > #why-btn { margin-left: 46px; max-width: calc(100% - 46px); box-sizing: border-box; }   /* a lane for the expand mark */
   #tone-sim .circ-zoom #circWrap > #why-btn { margin-left: 0; }
   #tone-sim .circ-zoom #circWrap > .circ-z { display: none; }
+  /* Big monitors: the view keeps a comfortable width, centered, and the text a readable line length */
+  #tone-sim .circ-zoom > * { width: 100%; max-width: 1440px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+  #tone-sim .cv-side { max-width: 68ch; }
+  #tone-sim .circ-zoom #circWrap { height: auto; }
   #tone-sim #circWrap > .circ-z { top: 4px; left: 4px; right: auto; width: 36px; height: 36px; font-size: 1.2rem; border: 1px solid var(--accent, #f39c12); border-radius: 6px; background: var(--panel, #222); display: flex; align-items: center; justify-content: center; }
   #tone-sim #graphWrap > .zoom-mark { position: absolute; top: 4px; left: 6px; z-index: 2; }   /* top-left, clear of the checkbox */
   #tone-sim .th-z { margin-right: 4px; }
@@ -751,7 +755,7 @@
       <small class="audio-note">Press Play, then move the Tone and Volume knobs to hear the difference. On iPhone, turn off silent mode. Use headphones or a small Bluetooth speaker: a phone's own speaker can't play the low notes.</small>
     </div>
     </div>
-    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Build 2026.11.30-13</span></div>
+    <div class="copyright">© 2026 G$ Luthier Services. All rights reserved.<br><span class="build-id">Build 2026.11.30-14</span></div>
     <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
       <div class="cz-head"><h3>Compare</h3><button type="button" class="cz-close" id="czClose" aria-label="Close">✕</button></div>
       <div class="cz-body">
